@@ -11,3 +11,8 @@ test-results
 .DS_Store
 Thumbs.db
 *.log
+
+# Working design docs kept locally, not published
+DESIGN.md
+HANDOFF.md
+USER_DECISIONS.md

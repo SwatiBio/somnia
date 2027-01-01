@@ -83,14 +83,6 @@ The repository is prepared for GitHub Pages:
 - In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**, then push to `main` (or run the workflow manually).
 - The app is then available at `https://<your-username>.github.io/somnia/` and can be added to a phone home screen.
 
-## Project documents
-
-| File | Contents |
-|---|---|
-| [`USER_DECISIONS.md`](USER_DECISIONS.md) | Product decisions, scope, safety, privacy, risks, and resolved questions |
-| [`DESIGN.md`](DESIGN.md) | Design system, tokens, components, screen specs, accessibility, copy, anti-patterns |
-| [`HANDOFF.md`](HANDOFF.md) | Build contract: architecture, data model, algorithms, tests, milestones, QA |
-
 ## Disclaimer
 
 Somnia is an educational sleep-rhythm tool for adults 18 and over. It is not a medical device and does not diagnose or treat any condition. It does not measure REM sleep or sleep stages. Talk to a clinician about persistent sleep problems. Content was self-reviewed and not externally clinically reviewed.
