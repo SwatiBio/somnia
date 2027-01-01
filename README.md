@@ -2,6 +2,10 @@
 
 **Sleep in step with your body.**
 
+**Open the app:** [https://swatibio.github.io/somnia/](https://swatibio.github.io/somnia/)
+
+On a phone, open the link and use your browser menu to add Somnia to your home screen.
+
 Somnia is a small, device-only web app for steadying your sleep-wake timing, planning sleep and naps, understanding your circadian rhythm, tracking consistency, noticing unusual patterns, and reading a simple weekly report. It is designed for ADHD users: one focus at a time, one primary action per screen, short copy, no streak guilt, and everything secondary tucked behind simple disclosures.
 
 It is a progressive web app. Open it on a phone or laptop, install it to your home screen if you like, and use it offline. There are no accounts, no server, and nothing leaves your device.
