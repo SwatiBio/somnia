@@ -21,32 +21,6 @@ It is a progressive web app. Open it on a phone or laptop, install it to your ho
 
 First-time tours introduce the **Planner** and **Rhythm** pages on first open. They replay whenever you reset the app.
 
-## ADHD-friendly by design
-
-- **Four primary tabs:** Today, Planner, Rhythm, You. The full REM plan is a secondary page opened from Today.
-- **One focus at a time:** at most one active experiment. The library stays collapsed until you want it.
-- **One primary action per view:** Tonight has one main button; the planner shows one recommended result.
-- **Progressive disclosure:** alternate planner options, extra stats, full pattern lists, and REM score parts wait behind small disclosures.
-- **No guilt:** no broken-streak shaming, no confetti, no red "failed" states. Off-window nights get calm, neutral copy.
-- **Forgiving input:** logging takes seconds; a manual add opens a compact sheet; an unfinished sleep session can be finished or discarded.
-
-## Design: Signal, lavender on black
-
-One dark theme, high contrast, tight geometry, opaque dialogs.
-
-| Token | Value | Use |
-|---|---|---|
-| Background | `#08080d` | Page, near-black with a lavender tint |
-| Surface | `#12121a` | Cards, sheets, dialogs |
-| Ink | `#f1eff6` | Text (12.2:1 on background) |
-| Primary | `#bda6ff` | Buttons, active states, sleep marks |
-| Link / focus | `#d5c0ff` | Links, active nav, focus ring |
-| Data marks | `#92b0f1`, `#de96e2`, `#ff95b2` | Naps, REM, alerts |
-
-Typography: **Bricolage Grotesque** for headings, **Archivo** for UI and body, **IBM Plex Mono** for clock readouts and data. No serif.
-
-The tokens live in `src/ui/tokens.css`; `tests/unit/tokens.test.ts` recomputes and enforces every documented contrast pair.
-
 ## Privacy
 
 - No accounts, no backend, no analytics, no trackers, no network requests carrying your data.
@@ -73,15 +47,6 @@ npm run dev            # http://localhost:5173
 | `npm run build` | Type-check and production build at base `/` |
 | `npm run build:pages` | Production build for GitHub Pages at base `/somnia/`, including `404.html` |
 | `npm run verify:pages` | Checks base-prefixed assets, manifest, and deep-link fallback |
-
-## Deploy to GitHub Pages
-
-The repository is prepared for GitHub Pages:
-
-- Repo name `somnia` gives the base path `/somnia/`. If you rename the repo, update the base path in `scripts/build-pages.mjs` and `scripts/verify-pages-build.mjs`.
-- `.github/workflows/deploy.yml` builds with `npm run build:pages` and deploys the `dist` folder using GitHub Actions.
-- In the repository settings, set **Pages → Build and deployment → Source** to **GitHub Actions**, then push to `main` (or run the workflow manually).
-- The app is then available at `https://<your-username>.github.io/somnia/` and can be added to a phone home screen.
 
 ## Disclaimer
 
