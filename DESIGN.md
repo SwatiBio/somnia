@@ -1,6 +1,7 @@
 # Somnia: Design Specification
 
-> Version 1.4 · Companion to `USER_DECISIONS.md` and `HANDOFF.md`.
+> Version 1.5 · Companion to `USER_DECISIONS.md` and `HANDOFF.md`.
+> Dark-only lavender-on-black "Signal" design + ADHD-friendly simplification: 4 primary tabs, one focus at a time, one primary action per screen, progressive disclosure, first-run page tours for Planner and Rhythm, footer disclaimer only on Today.
 > Dark-only lavender-on-black "Signal" design + ADHD-friendly simplification: 4 primary tabs, one focus at a time, one primary action per screen, progressive disclosure, footer disclaimer only on Today.
 > Dark-only lavender-on-black "Signal" design (no serif, no wellness-green, no orange): Archivo + Bricolage Grotesque + IBM Plex Mono; lavender, periwinkle, orchid, and rose on near-black. Companion named by the user (default "your cloud"), device-only storage, GitHub Pages hosting later.
 > Reflects the user's answers (dark-only theme, companion named by the user with default "your cloud", device-only storage, GitHub Pages hosting later) and the Signal redesign: no serif, no wellness-green palette, no soft rounded "calm app" look.
@@ -198,6 +199,14 @@ The companion is a cloud character with no default proper name. The user may nam
 
 All chart colors are paired with text or a shape: never color alone. Charts expose a text summary via `role="img"` + `aria-label` on the SVG, and interactive points are keyboard focusable.
 
+### 4.8 First-run page tours (Planner and Rhythm)
+
+- A lightweight 3-step tour appears the first time the user opens **Planner** or **Rhythm** (any Rhythm segment). It is a fully opaque Sheet dialog with the step title as its heading, one short paragraph, step dots and "Step X of 3", a **Skip** button (until the last step), **Back** (from step 2), **Next**, and **Got it** on the final step. The close X also marks the tour as seen.
+- Stored as localStorage keys `somnia.tour.planner` and `somnia.tour.rhythm` (value 1 = seen). They are cleared by Reset app / `?reset=1`, so tours replay after a reset. No localStorage access means no tour.
+- **Planner tour:** 1. "Plan a nap or a full sleep" (type when to sleep or wake; one recommended answer first). 2. "Built around 90-minute cycles" (20-minute reset, full cycle ≈ 1 h 45 m in bed, main sleep 4 to 6 cycles). 3. "More options stay out of the way" ("Show other options", daytime main-sleep line, add to calendar).
+- **Rhythm tour:** 1. "This is your 24-hour clock" (sleep window + estimated markers from wake anchor and bedtime). 2. "One tab at a time" (Progress = regularity and timing chart, Patterns = unusual events, Reports = weekly recap; tap markers or rows). 3. "Estimates, not measurements" (schedule-based estimates, not sensors).
+- Tours never block the page for returning users and are keyboard-operable (dialog focus trap, Escape closes and marks seen).
+
 ---
 
 ## 5. Information architecture
@@ -254,11 +263,10 @@ The screen answers two questions fast: "What do I do right now?" and "What is my
 2. **Tonight card:** "Tonight" label, wake anchor in monospace ("Wake 7:00 am"), "Lights out 11:15 pm to 11:45 pm", "About 7 h 30 m asleep. Your 7 to 9 hour range." One primary button: **Going to sleep now** (becomes **I'm awake** when a session is open), plus a ghost **Add a sleep or nap** button. Open-session recovery and window states as before (window open / closed, stale session notice). No other controls.
 
 3. **This week's focus card (one focus only):**
-   - If an experiment is active: title, grade badge, the exact "how" line, a 7-day progress bar with "3 of 7 days", and today's check-in (**Done today** for manual experiments; "Tracked automatically from your logs" for auto-measured ones). Link "Open your plan" to `/plan`.
-   - If no experiment is active: the single top suggestion (title, grade, why, how) with one primary button **Start this plan** and helper "One focus at a time. You can change it later in Plan."
-4. **More plans you can add card (discovery without clutter):** helper line. When nothing is active: "Prefer something else? Add one of these instead." plus up to two compact rows (title, grade, one-line why, **Add to plan** button). When a focus is active: "One focus at a time. Finish or remove your focus in Plan to switch." and the two rows appear without buttons. Link "See all 9 plans and recommendations" → `/plan`.
+   - If an experiment is active: title, grade badge, the exact "how" line, a 7-day progress bar with "3 of 7 days", and today's check-in (**Done today** for manual experiments; "Tracked automatically from your logs" for auto-measured ones). One secondary button **Open your REM plan** opens `/plan`.
+   - If no experiment is active: the single top suggestion (title, grade, why, how) with **Start this plan** (primary) and **Open your REM plan** (secondary) side by side, plus helper "One focus at a time. You can change it later in Plan."
 
-**Removed from Today (moved or dropped for calm):** the Consistency mini card, the Insight card, the separate empty-state card (the focus card handles day one), and the second greeting line.
+**Removed from Today (moved or dropped for calm):** the "More plans you can add" card (it lives directly on Your REM plan page), the Consistency mini card, the Insight card, the separate empty-state card (the focus card handles day one), and the second greeting line. Today shows at most three cards (companion, Tonight, this week's focus) plus slim banners.
 
 **Footer:** only the Today page carries the disclaimer footer: "Somnia is an educational sleep-rhythm tool. It is not a medical device and does not diagnose or treat any condition. Talk to a clinician about persistent sleep problems." Other pages do not repeat this footer.
 
@@ -272,11 +280,13 @@ The screen answers two questions fast: "What do I do right now?" and "What is my
 
 **Sections:**
 
-1. Header: Bricolage display h1 "Your REM plan". Confidence chip: "Provisional" until 7 logged nights, then "Personalized". Under it, a one-sentence status: "Built from your wake anchor, 7 nights logged, and your habits."
+1. Header: Bricolage display h1 "Your REM plan", confidence chip ("Provisional" until 7 logged nights, then "Personalized"), one-sentence status, and a **Return to homepage** secondary button (top-right on desktop, below the title on mobile) that navigates to `/today`.
 2. **What supports REM** (collapsed by default): three plain lines: "Enough total sleep, usually 7 to 9 hours"; "A regular sleep and wake window"; "A clock that gets light in the morning and less at night, with less alcohol in the evening." Footnote line in 12px: "Somnia doesn't measure REM. This plan targets the behaviors linked with REM-protective sleep." Link to Evidence.
-3. **This week's focus (one focus at a time):** at most one active experiment card. Title, evidence badge (A/B/C), why, "How" line with the exact action and time, 7-day progress dots, x of 7 days, today's check-in (**Done today**, reversible via toast Undo; auto-measured experiments show "Tracked automatically"). **Remove** sets the experiment to dismissed with an Undo toast so another can be chosen. With a focus active, library add buttons are disabled with "Finish or remove your current focus first."
-4. **Recommendation library:** lives inside one collapsed disclosure ("Recommendation library · 9 plans") so the page opens calm. Inside: the Grade A foundation row, then areas Morning, Day, Evening, Night; each row is a disclosure: title, evidence badge, status pill (Suggested / Active / Done / Dismissed). Expanded: why, how, evidence grade + source links. Action: "Add to my plan" (disabled while a focus is active, with the inline reason). If already active, show "In your plan".
-5. **Measured, not guessed** (footer note): "Somnia uses self-reported sleep and your schedule. It doesn't measure sleep stages or diagnose conditions." Link to Evidence.
+3. **What shifts your clock:** three compact cards (Light, Timing, Wind-down) moved here from the Rhythm Clock screen, with no links out (you are already on the plan page).
+4. **This week's focus (one focus at a time):** at most one active experiment card. Title, evidence badge (A/B/C), why, "How" line with the exact action and time, 7-day progress dots, x of 7 days, today's check-in (**Done today**, reversible via toast Undo; auto-measured experiments show "Tracked automatically"). **Remove** sets the experiment to dismissed with an Undo toast so another can be chosen. With a focus active, library add buttons are disabled with "Finish or remove your current focus first."
+5. **More plans you can add:** visible compact list directly on this page (not hidden in a disclosure): every suggested experiment as a row with title, grade badge, two-line why, and **Add to plan**. When a focus is active the buttons are disabled and the helper reads "One focus at a time. Finish or remove your current focus to add another."
+6. **Recommendation library:** lives inside one collapsed disclosure ("Recommendation library · 9 plans") so the page opens calm. Inside: the Grade A foundation row, then areas Morning, Day, Evening, Night; each row is a disclosure: title, evidence badge, status pill (Suggested / Active / Done / Dismissed). Expanded: why, how, evidence grade + source links. Action: "Add to my plan" (disabled while a focus is active, with the inline reason). If already active, show "In your plan".
+7. **Measured, not guessed** (footer note): "Somnia uses self-reported sleep and your schedule. It doesn't measure sleep stages or diagnose conditions." Link to Evidence.
 
 **States:** provisional (no or few logs, rationale says "based on your onboarding answers"); report-ready callout at top when a report is unread; if all recommendations done or dismissed, empty state "Nothing active. Add a new experiment when you're ready." with a "Show suggestions" action.
 
@@ -320,8 +330,7 @@ The screen answers two questions fast: "What do I do right now?" and "What is my
 2. Segmented control: Clock | Consistency | Patterns | Reports.
 3. RhythmDial with layer chips and the anchor in the center. Below the dial, the interactive detail row (e.g., "Melatonin rises around 9:15 pm: about 2 hours before your target bedtime. Dim lights and wrap up screens before this line."). Then a compact "Your rhythm now / Your target rhythm" row: habitual 7-night median sleep start, wake time, and midpoint beside target bedtime, wake anchor, and target midpoint. With fewer than 3 logged nights, "Your rhythm now" reads "Log 3 nights to see your usual timing."
 4. **Your body-clock markers** list (4 items, each a small card row): Morning light window (wake anchor to +60 min, accent icon), Melatonin rise (target bedtime minus 2 h, info), Core temperature low (wake anchor minus 2 h, info), Wake-up alertness rise (wake anchor, accent). Each has a "What this means" one-liner and a time range. Note under list: "These are estimated from your schedule, not measured. Real timing varies between people by 1 to 2 hours."
-5. **What shifts your clock** cards (3): Light ("The strongest cue. Morning light moves you earlier; bright evening light moves you later."), Timing ("Waking at the same time daily keeps the clock anchored. Weekend shifts of 2+ hours pull it like jet lag."), Wind-down ("A dim, screen-light evening helps melatonin rise on time."). Each links to an experiment where available.
-6. Link row: "See your consistency" and "Read your latest report" (or report-ready state).
+5. Link row: "See your progress" and "Read your latest report" (or report-ready state). The "What shifts your clock" cards have moved to Your REM plan page; Clock no longer shows them.
 
 **States:** baseline schedule comes from onboarding before any logs; after logs, copy notes "Your usual sleep start is 11:40 pm (7-night median)". Screen-reader text list duplicates all dial info. Reduced motion: no dial animation.
 
@@ -371,7 +380,7 @@ The screen answers two questions fast: "What do I do right now?" and "What is my
 - **Profile:** display name (optional), timezone (auto-detected, read-only), time format (12h default, 24h). The unused temperature unit control is removed from the UI.
 - **Your cloud:** companion name field (44px text input, max 24 characters, placeholder "your cloud") with helper "Leave blank and we'll call it your cloud." Live preview: the current companion line under a 96px companion updates with the chosen name. No other companion settings.
 - **Schedule:** wake anchor (time), target bedtime window (derived, read-only with explanation), time to fall asleep, sleep need. Editing the anchor recalculates the plan; show an inline preview of the new window and a "Save changes" primary button only when dirty.
-- **Backup and data (one merged section):** a quiet status block ("Everything is saved on this device. There is no account and nothing leaves your browser."), "Last backup: [date]", then buttons: **Export backup (JSON)**, **Import backup** (same dialog with Replace/Merge as before), and a row of ghost buttons: **Calendar file (.ics)**, **Export sleep logs (CSV)**, **Export events (CSV)** with one short helper line. Below a divider: **Delete all data** (danger-outline; dialog requires typing "DELETE", offers export first, wipes IndexedDB, localStorage, cache, and service worker, then returns to onboarding).
+- **Backup and data (one merged section):** a quiet status block ("Everything is saved on this device. There is no account and nothing leaves your browser."), "Last backup: [date]", then buttons: **Export backup (JSON)**, **Import backup** (same dialog with Replace/Merge as before), and a row of ghost buttons: **Calendar file (.ics)**, **Export sleep logs (CSV)**, **Export events (CSV)** with one short helper line. Below a divider: **Reset app and replay onboarding** (secondary; confirm sheet; wipes IndexedDB, localStorage including tour keys, cache, and service worker, then returns to onboarding) and **Delete all data** (danger-outline; requires typing "DELETE"; offers export first). Helper text notes that `/?reset=1` also resets the app.
 - **About:** Somnia version, "Evidence and references", "Privacy", "Terms of use" (short plain-language). The About footer states: "Educational tool. Not a medical device. Content self-reviewed, not externally clinically reviewed."
 - `/you/evidence`: explainer of evidence grades, the reference list with anchors, the full disclaimer.
 - `/you/privacy`: what is stored (on this device only), where (IndexedDB in this browser), what is never collected (no accounts, no servers, no trackers, no analytics), how to export/import/delete, the fact that data is not encrypted by the app and anyone with the unlocked device and browser can open it, and that the app makes no network requests carrying user data. No processor or third-party name is needed because there is no backend.
@@ -386,6 +395,7 @@ The screen answers two questions fast: "What do I do right now?" and "What is my
 - On iOS standalone PWA, respect `env(safe-area-inset-bottom)` and do not cover the home indicator with the tab bar.
 - Orientation: portrait primary; landscape phone keeps the bottom nav but allows horizontal two-column Today if width ≥ 700px.
 - No horizontal overflow at 320px. Long timezone names and companion names wrap (`overflow-wrap: anywhere`).
+- App reset: the first load of this build runs a one-time reset (`somnia.resetForTours.v1` in localStorage) so the new page tours can be seen from scratch; opening `/?reset=1` always wipes local data and restarts at `/welcome` with tours re-armed.
 - Installability: manifest with name Somnia, short_name Somnia, `display: standalone`, theme_color and background_color `#08080d`, 192/512 maskable icons, apple-touch-icon. An inline install card appears on Today after the second visit, dismissed permanently via localStorage; never a blocking banner.
 - Device-only behavior: no loading states wait on a network. A one-line device note in You explains that phone and laptop keep separate copies unless a backup file is exported and imported. GitHub Pages hosting later uses `<base>` `/somnia/`; client routes stay clean paths and the 404 fallback is handled by the build (see HANDOFF section 9), not by the design.
 
@@ -511,7 +521,8 @@ No random line selection: choose deterministically from the inputs, stable withi
 - [ ] The companion is `aria-hidden`; every state has its line as real text; unnamed companion displays "your cloud"; idle motion stops under reduced motion.
 - [ ] Planner 3 pm example matches USER_DECISIONS.md and HANDOFF.md exactly (4:45 pm primary, 3:20 pm secondary, 9:15 pm / 10:45 pm / 12:15 am under Main sleep).
 - [ ] Copy has no em dashes, exclamation marks, guilt phrases, or medical claims; the disclaimer footer appears on Today only (not on Planner, Plan, Reports, or onboarding).
-- [ ] ADHD-friendly checks: four primary tabs, one focus at a time, one primary action per Today and Planner view, no duplicate greeting, no dead or disabled Add buttons on Today.
+- [ ] ADHD-friendly checks: four primary tabs, one focus at a time, one primary action per Today and Planner view, no duplicate greeting; Today has no "More plans" block; Plan has Return to homepage, What shifts your clock, and the visible More plans list.
+- [ ] First-run tours appear once on Planner and Rhythm, can be stepped/skipped/closed, and replay after Reset app or `/?reset=1`.
 - [ ] Empty, loading, offline, partial-data, and error states exist for Today, Plan, Planner, Rhythm, Reports.
 - [ ] No anti-pattern from section 12 present.
 - [ ] Touch targets ≥ 44px with ≥ 8px spacing; time field usable one-handed; planner recompute does not move focus.

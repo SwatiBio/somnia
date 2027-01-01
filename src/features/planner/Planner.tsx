@@ -19,6 +19,7 @@ import {
   cx,
 } from '../../ui/components/ui';
 import { parseTimeText } from '../../ui/timeInput';
+import { PageTour, PLANNER_TOUR_STEPS } from '../../ui/components/PageTour';
 
 function round15(min: number): number {
   return wrapClock(Math.round(min / 15) * 15);
@@ -151,6 +152,7 @@ export function Planner() {
 
   return (
     <div className="mx-auto max-w-[820px] space-y-6">
+      <PageTour pageKey="planner" steps={PLANNER_TOUR_STEPS} />
       <header>
         <h1 className="font-display text-[26px] leading-tight text-ink lg:text-[32px]">Sleep planner</h1>
         <p className="mt-1.5 text-[15px] text-ink-muted">

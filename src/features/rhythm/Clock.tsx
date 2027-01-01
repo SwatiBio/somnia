@@ -13,23 +13,6 @@ import { useNow } from '../../hooks/useNow';
 import { Card, SectionTitle, cx } from '../../ui/components/ui';
 import { RhythmDial } from '../../ui/charts/RhythmDial';
 
-const SHIFTS = [
-  {
-    title: 'Light',
-    text: 'The strongest cue. Morning light moves you earlier; bright evening light moves you later.',
-    experiment: 'morning_light',
-  },
-  {
-    title: 'Timing',
-    text: 'Waking at the same time daily keeps the clock anchored. Weekend shifts of 2+ hours pull it like jet lag.',
-    experiment: 'anchor_wake',
-  },
-  {
-    title: 'Wind-down',
-    text: 'A dim, screen-light evening helps melatonin rise on time.',
-    experiment: 'wind_down_30',
-  },
-] as const;
 
 export function Clock() {
   const { profile, logs } = useSomnia();
@@ -134,21 +117,6 @@ export function Clock() {
           })}
         </div>
         <p className="mt-2 text-xs text-ink-muted">{CIRCADIAN_ESTIMATE_NOTE}</p>
-      </section>
-
-      <section>
-        <SectionTitle title="What shifts your clock" />
-        <div className="grid gap-3 sm:grid-cols-3">
-          {SHIFTS.map((s) => (
-            <Card key={s.title}>
-              <h3 className="text-[17px] font-semibold text-ink">{s.title}</h3>
-              <p className="mt-1 text-sm text-ink-muted">{s.text}</p>
-              <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                Open your plan <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            </Card>
-          ))}
-        </div>
       </section>
 
       <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-4 text-sm">

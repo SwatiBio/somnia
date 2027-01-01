@@ -1,6 +1,6 @@
 # Somnia: User Decisions
 
-> Version 1.4 · Status: v1 built locally (lavender-on-black Signal design, ADHD-friendly simplification)
+> Version 1.5 · Status: v1 built locally (lavender Signal design, ADHD-friendly simplification, first-run Planner/Rhythm tours, reset tooling)
 > Companion docs: `DESIGN.md` (visual and interaction design), `HANDOFF.md` (build spec for the implementation agent).
 > Version 1.1 records the user's answers to the ten open questions from v1.0 (Q1 to Q10). All ten are resolved; see section 8.
 
@@ -170,12 +170,14 @@ Default state and line catalogue lives in `HANDOFF.md` section 8 and `DESIGN.md`
 ### 5.10 ADHD-friendly simplification (D23)
 
 - **Four primary tabs:** Today, Planner, Rhythm, You. Plan is not a tab; Today links to "See all 9 plans and recommendations". Rhythm segments: Clock, Progress, Patterns, Reports.
-- **One focus at a time:** max 1 active experiment. Today shows the active focus (or the single top suggestion with "Start this plan") and two compact ideas under "More plans you can add". With a focus active, idea rows carry no Add buttons; the helper explains "One focus at a time. Finish or remove your focus in Plan to switch."
-- **Today is calm:** header (date + one greeting, never twice), companion card, Tonight card with one primary action, focus card, more-plans card, plus slim banners only when relevant (pending clinician flag, backup due, unread report). The Consistency mini card, Insight card, and duplicate empty-state card are removed from Today.
+- **One focus at a time:** max 1 active experiment. Today shows the active focus (or the single top suggestion with "Start this plan") and an **Open your REM plan** button. The "More plans you can add" list lives directly on Your REM plan page, not on Today. Plan has a **Return to homepage** button and also carries the "What shifts your clock" cards (moved from Rhythm).
+- **Today is calm:** header (date + one greeting, never twice), companion card, Tonight card with one primary action, focus card (with Open your REM plan button), plus slim banners only when relevant (pending clinician flag, backup due, unread report). The More plans card, Consistency mini card, Insight card, and duplicate empty-state card are removed from Today.
 - **Planner is calm:** only the recommended result card is visible; secondary options, the daytime main-sleep line, and notes sit behind one "Show other options" disclosure.
 - **Plan is calm:** explainer and the full 9-plan library are collapsed by default; the active focus is the only open card.
 - **Progress is calm:** two key stats visible; the other four stats behind "More stats"; Patterns shows two cards then "Show all patterns"; report REM parts behind "See the five parts".
 - **Less repetition:** the disclaimer footer appears only on Today. Onboarding drops the unused goals chips; You merges storage, calendar, and exports into "Backup and data" and drops the unused temperature-unit control.
+- **First-run page tours:** Planner and Rhythm each show a 3-step tour the first time they are opened (Back/Next/Skip/Got it; stored in localStorage `somnia.tour.planner` / `somnia.tour.rhythm`). They never block returning users and are keyboard-operable.
+- **Reset and replay:** You → Backup and data → "Reset app and replay onboarding" clears everything on the device and returns to onboarding; `/?reset=1` does the same from the URL. The first load of this build runs a one-time reset so all onboardings and tours can be checked; it never runs again on later loads.
 - **Not removed:** every original capability (planner, circadian explainer, REM plan, consistency, patterns, reports, backup, ICS, CSV) stays reachable.
 
 ---

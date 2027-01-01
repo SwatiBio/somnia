@@ -38,15 +38,28 @@ test.describe('Somnia core journeys', () => {
     await expect(page.getByText('Wake 7:00 am')).toBeVisible();
     await expect(page.getByText("This week's focus")).toBeVisible();
     await expect(page.getByRole('button', { name: 'Start this plan' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open your REM plan' })).toBeVisible();
+    await expect(page.getByText('More plans you can add')).toHaveCount(0);
+    await assertNoHorizontalOverflow(page);
+
+    // REM plan opens from the homepage button; it shows the moved sections and a way back.
+    await page.getByRole('button', { name: 'Open your REM plan' }).click();
+    await expect(page).toHaveURL(/\/plan$/);
+    await expect(page.getByRole('heading', { name: 'Your REM plan' })).toBeVisible();
+    await expect(page.getByText('What shifts your clock')).toBeVisible();
     await expect(page.getByText('More plans you can add')).toBeVisible();
-    await page.getByRole('button', { name: 'Add to plan' }).first().click();
-    await expect(page.getByText('Added to this week’s plan.')).toBeVisible();
-    await expect(page.getByText(/One focus at a time/)).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Done today' })).toBeVisible();
+    await page.getByRole('button', { name: 'Return to homepage' }).click();
+    await expect(page).toHaveURL(/\/today$/);
     await assertNoHorizontalOverflow(page);
 
     // Planner
     await page.goto('/planner');
+    // First visit shows the Planner tour once.
+    await expect(page.getByRole('heading', { name: 'Plan a nap or a full sleep' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Built around 90-minute cycles' })).toBeVisible();
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await expect(page.getByRole('heading', { name: 'Plan a nap or a full sleep' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: 'Sleep planner' })).toBeVisible();
     await page.getByLabel('I want to sleep at').fill('3:00 pm');
     await expect(page.getByText('Recommended nap')).toBeVisible();
@@ -96,15 +109,22 @@ test.describe('Somnia core journeys', () => {
     await expect(page).toHaveURL(/\/today$/, { timeout: 15_000 });
     await expect(page.getByText('Sam', { exact: false }).first()).toBeVisible();
     await expect(page.getByText("This week's focus")).toBeVisible();
-    await expect(page.getByText('More plans you can add')).toBeVisible();
-    await expect(page.getByText(/One focus at a time/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Open your REM plan' })).toBeVisible();
+    await expect(page.getByText('More plans you can add')).toHaveCount(0);
 
-    // Clock
+    // Clock (first visit shows the Rhythm tour once)
     await page.goto('/rhythm');
+    await expect(page.getByRole('heading', { name: 'This is your 24-hour clock' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'One tab at a time' })).toBeVisible();
+    await page.getByRole('button', { name: 'Next' }).click();
+    await expect(page.getByRole('heading', { name: 'Estimates, not measurements' })).toBeVisible();
+    await page.getByRole('button', { name: 'Got it' }).click();
     await expect(page.getByRole('heading', { name: 'Your rhythm', exact: true })).toBeVisible();
     await expect(page.getByText('Your body-clock markers')).toBeVisible();
     await expect(page.getByText('Melatonin rise').first()).toBeVisible();
     await expect(page.getByText('Your rhythm now')).toBeVisible();
+    await expect(page.getByText('What shifts your clock')).toHaveCount(0);
     await assertNoHorizontalOverflow(page);
 
     // Consistency
@@ -143,6 +163,9 @@ test.describe('Somnia core journeys', () => {
     // Plan
     await page.goto('/plan');
     await expect(page.getByRole('heading', { name: 'Your REM plan' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Return to homepage' })).toBeVisible();
+    await expect(page.getByText('What shifts your clock')).toBeVisible();
+    await expect(page.getByText('More plans you can add')).toBeVisible();
     await expect(page.getByText('Recommendation library')).toBeVisible();
     await expect(page.getByText("This week's focus")).toBeVisible();
     await expect(page.getByText('Get light within an hour of waking').first()).toBeVisible();
@@ -153,6 +176,7 @@ test.describe('Somnia core journeys', () => {
     // You: name the companion
     await page.goto('/you');
     await expect(page.getByRole('heading', { name: 'You', exact: true })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Reset app and replay onboarding' })).toBeVisible();
     await page.getByLabel("Your cloud's name").fill('Nimbus');
     await expect(page.getByText('Nimbus today')).toBeVisible();
     await page.getByRole('button', { name: 'Save profile' }).click();
@@ -180,6 +204,8 @@ test.describe('Somnia core journeys', () => {
       window.dispatchEvent(new PopStateEvent('popstate'));
     });
     await expect(page.getByRole('heading', { name: 'Sleep planner' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Plan a nap or a full sleep' })).toBeVisible();
+    await page.getByRole('button', { name: 'Skip' }).click();
     await page.getByLabel('I want to sleep at').fill('3:00 pm');
     await expect(page.getByText('4:45 pm').first()).toBeVisible();
     await context.setOffline(false);
@@ -190,6 +216,12 @@ test.describe('Somnia core journeys', () => {
     await page.goto('/');
     await page.evaluate(() => (window as unknown as { __somniaSeedDemo: () => Promise<unknown> }).__somniaSeedDemo());
     await expect(page).toHaveURL(/\/today$/);
+
+    // Dismiss the one-time page tours so the scans cover the pages themselves.
+    await page.goto('/planner');
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await page.goto('/rhythm');
+    await page.getByRole('button', { name: 'Skip' }).click();
 
     const routes = ['/today', '/planner', '/plan', '/rhythm', '/rhythm/consistency', '/rhythm/patterns', '/rhythm/reports', '/you'];
     for (const route of routes) {

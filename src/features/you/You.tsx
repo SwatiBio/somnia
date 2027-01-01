@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
-import { CalendarDays, CloudDownload, CloudUpload, Database, Trash2 } from 'lucide-react';
+import { CalendarDays, CloudDownload, CloudUpload, Database, RotateCcw, Trash2 } from 'lucide-react';
 import type { Profile } from '../../domain/types';
 import {
   CLINICAL_COPY,
@@ -76,6 +76,7 @@ export function You() {
   const [needHours, setNeedHours] = useState<number>((profile?.sleepNeedMin ?? 480) / 60);
   const [importOpen, setImportOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
   const [deleteText, setDeleteText] = useState('');
   const [deleting, setDeleting] = useState(false);
 
@@ -351,12 +352,20 @@ export function You() {
             The calendar file covers the next 7 nights. CSV files open in spreadsheets. For a restorable backup, use
             Export backup (JSON).
           </p>
-          <div className="mt-2 border-t border-line pt-4">
+          <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <Button variant="secondary" onClick={() => setResetOpen(true)}>
+              <RotateCcw size={18} aria-hidden="true" />
+              Reset app and replay onboarding
+            </Button>
             <Button variant="danger-outline" onClick={() => setDeleteOpen(true)}>
               <Trash2 size={18} aria-hidden="true" />
               Delete all data
             </Button>
           </div>
+          <p className="text-sm text-ink-muted">
+            Reset app clears everything on this device and returns to the start, so you can replay onboarding and the
+            Planner and Rhythm tours. You can also open <span className="font-mono">/?reset=1</span> to reset.
+          </p>
         </Card>
       </section>
 
@@ -378,6 +387,42 @@ export function You() {
       </section>
 
       <BackupImportDialog open={importOpen} onClose={() => setImportOpen(false)} />
+
+      <Sheet
+        open={resetOpen}
+        onClose={() => setResetOpen(false)}
+        title="Reset app"
+        footer={
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button variant="secondary" onClick={() => setResetOpen(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              loading={deleting}
+              onClick={() => {
+                setDeleting(true);
+                void deleteAllLocalData().then(
+                  () => window.location.assign(welcomeUrl()),
+                  () => {
+                    setDeleting(false);
+                    showToast({ message: "Couldn't reset the app. Close other Somnia tabs and try again." });
+                  },
+                );
+              }}
+            >
+              Reset app
+            </Button>
+          </div>
+        }
+      >
+        <Callout tone="warning" title="Replay everything from the start">
+          <p className="text-sm">
+            This clears your logs, events, plan, settings, saved reports, and tour progress on this device, then takes
+            you back to onboarding. Export a backup first if you want to keep your data.
+          </p>
+        </Callout>
+      </Sheet>
 
       <Sheet
         open={deleteOpen}

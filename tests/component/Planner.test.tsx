@@ -42,6 +42,7 @@ function renderPlanner(initialEntry = '/planner') {
 
 describe('Planner screen', () => {
   beforeEach(async () => {
+    localStorage.setItem('somnia.tour.planner', '1');
     await resetWithProfile();
   });
 

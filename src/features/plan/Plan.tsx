@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
-import { Check, ChevronDown, Plus } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { Check, ChevronDown, ChevronLeft, Plus } from 'lucide-react';
 import { buildRemPlan, isAutoMeasured } from '../../domain/remPlan';
 import { localDateOf } from '../../domain/time';
 import { EVIDENCE_GRADE_NOTE, FOUNDATION, GRADES } from '../../domain/catalog';
@@ -23,6 +23,21 @@ import {
 } from '../../ui/components/ui';
 import { useToast } from '../../ui/components/Toast';
 
+const SHIFTS = [
+  {
+    title: 'Light',
+    text: 'The strongest cue. Morning light moves you earlier; bright evening light moves you later.',
+  },
+  {
+    title: 'Timing',
+    text: 'Waking at the same time daily keeps the clock anchored. Weekend shifts of 2+ hours pull it like jet lag.',
+  },
+  {
+    title: 'Wind-down',
+    text: 'A dim, screen-light evening helps melatonin rise on time.',
+  },
+] as const;
+
 const AREAS: Array<{ key: ExperimentDef['area']; label: string }> = [
   { key: 'morning', label: 'Morning' },
   { key: 'day', label: 'Day' },
@@ -34,6 +49,7 @@ export function Plan() {
   const { loading, profile, logs, events, experiments, checkins, feedback, reports, store, meta } = useSomnia();
   const now = useNow(60_000);
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const plan = useMemo(() => {
     if (!profile) return null;
@@ -96,18 +112,24 @@ export function Plan() {
 
   return (
     <div className="mx-auto max-w-[820px] space-y-6">
-      <header>
-        <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-display text-[26px] leading-tight text-ink lg:text-[32px]">Your REM plan</h1>
-          <Badge tone={plan.confidence === 'personalized' ? 'success' : 'neutral'}>
-            {plan.confidence === 'personalized' ? 'Personalized' : 'Provisional'}
-          </Badge>
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-[26px] leading-tight text-ink lg:text-[32px]">Your REM plan</h1>
+            <Badge tone={plan.confidence === 'personalized' ? 'success' : 'neutral'}>
+              {plan.confidence === 'personalized' ? 'Personalized' : 'Provisional'}
+            </Badge>
+          </div>
+          <p className="mt-1.5 text-[15px] text-ink-muted">
+            {plan.confidence === 'personalized'
+              ? 'Built from your wake anchor, your recent logs, and your habits.'
+              : 'Built from your onboarding answers. It becomes personalized after 7 logged nights.'}
+          </p>
         </div>
-        <p className="mt-1.5 text-[15px] text-ink-muted">
-          {plan.confidence === 'personalized'
-            ? 'Built from your wake anchor, your recent logs, and your habits.'
-            : 'Built from your onboarding answers. It becomes personalized after 7 logged nights.'}
-        </p>
+        <Button variant="secondary" size="sm" onClick={() => navigate('/today')}>
+          <ChevronLeft size={16} aria-hidden="true" />
+          Return to homepage
+        </Button>
       </header>
 
       {reportUnread && latestReport && (
@@ -140,6 +162,18 @@ export function Plan() {
           </div>
         </details>
       </Card>
+
+      <section>
+        <SectionTitle title="What shifts your clock" />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {SHIFTS.map((shift) => (
+            <Card key={shift.title}>
+              <h3 className="text-[17px] font-semibold text-ink">{shift.title}</h3>
+              <p className="mt-1 text-sm text-ink-muted">{shift.text}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
 
       <section>
         <SectionTitle title="This week's focus" />
@@ -218,6 +252,41 @@ export function Plan() {
               );
             })}
           </div>
+        )}
+      </section>
+
+      <section>
+        <SectionTitle title="More plans you can add" />
+        <p className="text-sm text-ink-muted">
+          {activeCount >= 1
+            ? 'One focus at a time. Finish or remove your current focus to add another.'
+            : 'Pick one to add to this week’s focus. The full library of 9 plans is below.'}
+        </p>
+        {plan.suggestions.length > 0 ? (
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-surface">
+            {plan.suggestions.map((def) => (
+              <li key={def.key} className="flex items-center gap-3 px-4 py-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[15px] font-semibold text-ink">{def.title}</p>
+                    <Badge tone="warning">Grade {def.grade}</Badge>
+                  </div>
+                  <p className="mt-0.5 line-clamp-2 text-sm text-ink-muted">{def.why}</p>
+                </div>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  disabled={activeCount >= 1}
+                  onClick={() => handleStart(def.key)}
+                >
+                  <Plus size={15} aria-hidden="true" />
+                  Add to plan
+                </Button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="mt-2 text-sm text-ink-muted">Nothing new to suggest right now. Check the library below.</p>
         )}
       </section>
 

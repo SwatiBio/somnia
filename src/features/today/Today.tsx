@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { AlertTriangle, Check, ChevronRight, CloudDownload, Moon, Plus } from 'lucide-react';
 import type { SleepLog } from '../../domain/types';
 import {
@@ -43,6 +43,7 @@ export function Today() {
   const { loading, profile, logs, events, experiments, checkins, feedback, reports, meta, store } = useSomnia();
   const now = useNow(60_000);
   const { showToast } = useToast();
+  const navigate = useNavigate();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetExisting, setSheetExisting] = useState<SleepLog | null>(null);
@@ -186,7 +187,6 @@ export function Today() {
 
   const focus = plan.active[0] ?? null;
   const topSuggestion = !focus ? (plan.nextFocus ?? null) : null;
-  const ideas = (focus ? plan.suggestions : plan.suggestions.filter((d) => d.key !== topSuggestion?.key)).slice(0, 2);
   const firstName = profile.displayName?.trim();
 
   return (
@@ -403,9 +403,9 @@ export function Today() {
                     </Button>
                   )}
                 </div>
-                <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                  Open your plan <ChevronRight size={16} aria-hidden="true" />
-                </Link>
+                <Button variant="secondary" size="sm" className="mt-3" onClick={() => navigate('/plan')}>
+                  Open your REM plan
+                </Button>
               </div>
             ) : topSuggestion ? (
               <div>
@@ -415,9 +415,12 @@ export function Today() {
                 </div>
                 <p className="mt-1 text-sm text-ink-muted">{topSuggestion.why}</p>
                 <p className="mt-2 text-[15px] text-ink">{topSuggestion.how(profile)}</p>
-                <Button className="mt-3" onClick={() => void handleAddExperiment(topSuggestion.key)}>
-                  Start this plan
-                </Button>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  <Button onClick={() => void handleAddExperiment(topSuggestion.key)}>Start this plan</Button>
+                  <Button variant="secondary" onClick={() => navigate('/plan')}>
+                    Open your REM plan
+                  </Button>
+                </div>
                 <p className="mt-2 text-xs text-ink-muted">One focus at a time. You can change it later in Plan.</p>
               </div>
             ) : (
@@ -425,37 +428,6 @@ export function Today() {
             )}
           </Card>
 
-          <Card>
-            <SectionTitle title="More plans you can add" />
-            <p className="text-sm text-ink-muted">
-              {focus
-                ? 'One focus at a time. Finish or remove your focus in Plan to switch.'
-                : 'Prefer something else? Add one of these instead.'}
-            </p>
-            {ideas.length > 0 && (
-              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-bg">
-                {ideas.map((def) => (
-                  <li key={def.key} className="flex items-center gap-3 px-3 py-2.5">
-                    <div className="min-w-0 flex-1">
-                      <p className="line-clamp-2 text-[15px] font-semibold text-ink">{def.title}</p>
-                      <p className="mt-0.5 line-clamp-2 text-xs text-ink-muted">
-                        Grade {def.grade} · {def.why}
-                      </p>
-                    </div>
-                    {!focus && (
-                      <Button size="sm" variant="secondary" onClick={() => void handleAddExperiment(def.key)}>
-                        <Plus size={15} aria-hidden="true" />
-                        Add to plan
-                      </Button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-              See all 9 plans and recommendations <ChevronRight size={16} aria-hidden="true" />
-            </Link>
-          </Card>
         </div>
       </div>
 
