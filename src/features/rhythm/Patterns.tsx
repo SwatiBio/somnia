@@ -79,7 +79,7 @@ export function Patterns() {
   const today = localDateOf(now, tz);
   const flagPending = profile.flags.length > 0 && !profile.flagsAcknowledgedAt;
   const { activeEvents, patterns, plan } = model;
-  const visible = showOlder ? patterns : patterns.slice(0, 5);
+  const visible = showOlder ? patterns : patterns.slice(0, 2);
   const activeCount = plan.active.length;
   const sortedEvents = activeEvents.slice().sort((a, b) => b.occurredAt.localeCompare(a.occurredAt));
 
@@ -215,14 +215,14 @@ export function Patterns() {
             })}
           </div>
         )}
-        {patterns.length > 5 && (
+        {patterns.length > 2 && (
           <button
             type="button"
             className="mt-3 min-h-9 text-sm font-medium text-primary-text underline underline-offset-4"
             aria-expanded={showOlder}
             onClick={() => setShowOlder((v) => !v)}
           >
-            {showOlder ? 'Show fewer' : 'Show older'}
+            {showOlder ? 'Show fewer' : 'Show all patterns'}
           </button>
         )}
 

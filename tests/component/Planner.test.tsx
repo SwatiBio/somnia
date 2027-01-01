@@ -55,12 +55,15 @@ describe('Planner screen', () => {
     expect(await screen.findByText('Recommended nap')).toBeInTheDocument();
     const primarySection = screen.getByText('Recommended nap').closest('div')!;
     expect(within(primarySection).getByText('4:45 pm')).toBeInTheDocument();
-    expect(screen.getByText('3:20 pm')).toBeInTheDocument();
     // Full-cycle nap reason and REM hint
     expect(screen.getByText(/chance to reach REM in the final third/i)).toBeInTheDocument();
-    // Daytime main-sleep disclosure
-    const summary = screen.getByText(/Need a full night starting at 3:00 pm/i);
-    await user.click(summary);
+    // Other options stay hidden until the disclosure is opened (ADHD-friendly calm screen).
+    const disclosure = screen.getByText('Show other options').closest('details')!;
+    expect(disclosure).not.toHaveAttribute('open');
+    await user.click(screen.getByText('Show other options'));
+    expect(disclosure).toHaveAttribute('open');
+    expect(screen.getByText('3:20 pm')).toBeInTheDocument();
+    expect(screen.getByText(/Need a full night starting at 3:00 pm/i)).toBeInTheDocument();
     expect(screen.getByText('9:15 pm')).toBeInTheDocument();
     expect(screen.getByText('10:45 pm')).toBeInTheDocument();
     expect(screen.getByText('12:15 am')).toBeInTheDocument();
@@ -96,6 +99,7 @@ describe('Planner screen', () => {
     await user.type(wakeInput, '7:00 am');
     expect(await screen.findByText('Recommended lights out')).toBeInTheDocument();
     expect(screen.getAllByText('11:15 pm').length).toBeGreaterThan(0);
+    await user.click(screen.getByText('Show other options'));
     expect(screen.getAllByText('9:45 pm').length).toBeGreaterThan(0);
     expect(screen.getAllByText('12:45 am').length).toBeGreaterThan(0);
     expect(input).toBeInTheDocument();

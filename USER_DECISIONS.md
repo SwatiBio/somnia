@@ -1,6 +1,6 @@
 # Somnia: User Decisions
 
-> Version 1.2 · Status: v1 built locally (Signal redesign)
+> Version 1.4 · Status: v1 built locally (lavender-on-black Signal design, ADHD-friendly simplification)
 > Companion docs: `DESIGN.md` (visual and interaction design), `HANDOFF.md` (build spec for the implementation agent).
 > Version 1.1 records the user's answers to the ten open questions from v1.0 (Q1 to Q10). All ten are resolved; see section 8.
 
@@ -39,21 +39,22 @@ Tagline: **Sleep in step with your body.**
 | D5 | REM honesty | Somnia does not claim to measure REM sleep. It computes a transparent behavioral **REM-support score** (0 to 100). | No EEG or wearable means no direct REM measurement. The app targets behaviors evidence links to REM-protective sleep: sufficiency, regularity, circadian alignment, lower evening alcohol. |
 | D6 | Planner | Sleep-cycle math with a 90-minute cycle and user latency (default 15 minutes). Sleep-at and wake-at modes. Auto-classifies nap versus main sleep with a visible override. | Gives the requested 3 pm answer accurately and safely for both naps and night sleep. |
 | D7 | Consistency | Track SRI (Sleep Regularity Index), wake-time SD, sleep midpoint, social jetlag, target adherence, logging streak, and anchor streak. | SRI is a published, interpretable regularity metric; the others are simple and complementary. |
-| D8 | Plan | Maximum 2 active experiments at once. One weekly focus. Each recommendation carries an evidence grade (A, B, C) and source. | Focus beats a 20-item checklist. Evidence labels keep the app credible. |
+| D8 | Plan | One active focus at a time (maximum 1 active experiment) for 7 days. One weekly focus. Each recommendation carries an evidence grade (A, B, C) and source. | Focus beats a checklist; one focus at a time is calmer for ADHD users. Evidence labels keep the app credible. |
 | D9 | Patterns | Deterministic, explainable detection rules plus a user event journal. Users can confirm or dismiss each finding. No machine learning in v1. | Every alert can show its evidence; avoids unexplainable claims. |
 | D10 | Weekly report | Computed on the device at the end of each local week (Monday to Sunday), stored as a snapshot in IndexedDB. Minimum 4 logged nights for a full report; otherwise "Building your baseline". | No server job needed; reports work offline. |
 | D11 | Reminders | In-app prompts plus downloadable `.ics` calendar entries for the bedtime window and wake anchor. No push notifications in v1. | Push needs a server. `.ics` works everywhere, including installed iOS PWAs, with no dead controls. |
 | D12 | Stack | Vite + React 19 + TypeScript + Tailwind CSS v4, React Router, Dexie (IndexedDB), npm. Hand-built SVG charts. Vitest and Playwright (Chrome channel locally). Hosting target: GitHub Pages, deployed later. | Small bundle, strong offline story, no backend. GitHub Pages needs only static files. npm is used because pnpm/corepack was not enabled on this machine. |
-| D13 | Design | Dark-only "Signal" design: near-black neutral surface, warm ivory text, vermilion primary, ice-blue data, lilac naps. Bricolage Grotesque for headings, Archivo for UI/body, IBM Plex Mono for clocks and data. No serif. Tight radii and hairlines. | User answered Q6 with dark only and asked that the app not look like generic AI design: no serif display type, no mint/amber wellness palette, no soft rounded "calm app" look. |
+| D13 | Design | Dark-only "Signal" design, lavender on black: near-black lavender-tinted surface, pale lavender-ivory text, lavender primary (`#bda6ff`), periwinkle/orchid/rose data marks. Bricolage Grotesque headings, Archivo UI/body, IBM Plex Mono clocks and data. Tight radii, hairlines, opaque dialogs. | User answered Q6 with dark only and asked for no generic AI look, then switched the accent from orange to lavender/purple shades across the whole app. |
 | D14 | Safety | Adults 18+. Educational, not a medical device. Onboarding screens for loud snoring or gasping, falling asleep while driving or working, and frequent daytime sleepiness. Red flags produce a persistent "talk to a clinician" card. | The most important harm to avoid is a missed sleep disorder or a user trusting an app over care. |
 | D15 | Privacy | All data stays in the browser on the device. No network calls for user data, no trackers, no analytics SDK. Export JSON and CSV; import JSON to restore; delete data wipes IndexedDB. | User answered Q3 with device-only. Local-only is the strongest privacy stance and the simplest build. |
-| D16 | Locale | English only in v1. 12-hour default with a 24-hour toggle. Device timezone detection. Temperature unit setting (C or F). | User answered Q5 and Q10. The user wrote "3 pm", so 12-hour is the default display. |
+| D16 | Locale | English only in v1. 12-hour default with a 24-hour toggle. Device timezone detection. | User answered Q5 and Q10. The user wrote "3 pm", so 12-hour is the default display. |
 | D17 | Naming | App: Somnia. Companion: chosen by the user, default label "your cloud". Tagline: "Sleep in step with your body." | User answered Q1. "Your cloud" works as both a placeholder and an affectionate label. |
 | D18 | Scope guardrails | No wearable integrations, no social feed, no AI chat, no payments, no native apps, no cloud backend in v1. | Keeps the build to roughly two weeks of focused work. |
 | D19 | Performance | Mobile LCP under 2.0 s on a mid-tier phone over 4G, initial JS under 180 KB gzipped, offline use, reduced-motion support. | A bedtime app must open instantly in poor connectivity. |
 | D20 | Success measures | Activation: onboarding complete plus first sleep log within 24 hours. Habit: at least 4 logged nights per week. Outcome: wake-time SD decreases, regularity score rises, sleep duration moves toward 7 to 9 hours. Retention: week-4 return. | We optimize for steadier rhythm, not for time in app or streak anxiety. |
 | D21 | Hosting | GitHub Pages, deployed later. The build is prepared and verified locally for the project-site base path (`/somnia/`), with `404.html` SPA fallback, `.nojekyll`, and an inert deploy workflow; nothing is pushed or published. | User answered Q4. |
 | D22 | Clinical copy review | No external clinician review before launch (user answered Q8 with B). Keep conservative copy, evidence grades, red-flag cards, and disclaimers, and record an internal content self-review date. | User decision, recorded as an accepted risk in section 7. |
+| D23 | ADHD-friendly simplification | Four primary tabs (Today, Planner, Rhythm, You); full plan library is a secondary screen reached from Today. One active focus at a time. One primary action per Today and Planner view; secondary options, stats, and the library behind disclosures. Footer disclaimer only on Today. Onboarding goals chips removed; You merges backup/calendar/export. | End users have ADHD: less clutter and fewer choices, while every original feature stays reachable. |
 
 ---
 
@@ -62,7 +63,7 @@ Tagline: **Sleep in step with your body.**
 ### In v1
 
 1. **Onboarding** (6 short steps): current sleep timing, target wake anchor, sleep latency, sleep need, caffeine and alcohol, screen and meal habits, shift-work flag, red-flag screen, plan reveal.
-2. **REM improvement plan**: personalized from onboarding and updated weekly; 1 to 2 active experiments; recommendation library grouped by Morning, Day, Evening, Night; evidence grade and citation for each.
+2. **REM improvement plan**: personalized from onboarding and updated weekly; one active focus at a time; recommendation library (9 plans, grouped by Morning, Day, Evening, Night) collapsed behind a disclosure; evidence grade and citation for each.
 3. **Circadian rhythm explainer**: interactive 24-hour dial relative to the user's schedule (sleep window, estimated melatonin rise, core temperature minimum, morning light window) with plain-language cards and caveats.
 4. **Consistent sleep and wake recommendations**: wake anchor first; bedtime window derived from wake anchor, latency, and 5 cycles (6 cycles if sleep need is 8.5 hours or more).
 5. **Habitual timing learning**: rolling 7-day median sleep start, wake time, and midpoint, shown as "your rhythm now" against "your target rhythm" on the Rhythm screen.
@@ -122,7 +123,7 @@ Definitions are in `HANDOFF.md` section 5. The display uses a 0 to 100 regularit
 
 ### 5.4 Plan and experiments (D8)
 
-- At most 2 active experiments, each 7 days. The weekly report can retire one and suggest the next.
+- One active focus at a time (at most 1 active experiment), each 7 days. The weekly report can retire it and suggest the next.
 - Every experiment states what to do, when, why it matters, its evidence grade, and its source.
 - Grades: **A** = guideline or strong consistent evidence; **B** = moderate evidence from controlled or observational studies; **C** = plausible, limited evidence. Sleep hygiene alone is not presented as a cure; for chronic insomnia the app points to CBT-I as first-line care.
 
@@ -154,7 +155,7 @@ Default state and line catalogue lives in `HANDOFF.md` section 8 and `DESIGN.md`
 ### 5.8 Safety (D14, D22)
 
 - Onboarding flags: loud snoring or gasping, someone noticing stopped breathing, falling asleep while driving or working, and frequent daytime sleepiness. Any flag shows a persistent "Worth a clinician visit" card in Today and Patterns. It cannot be hidden permanently without an explicit "I've talked to a clinician" acknowledgment, and never names a diagnosis.
-- Disclaimer shown in onboarding, About, and report footer: "Somnia is an educational sleep-rhythm tool. It is not a medical device and does not diagnose or treat any condition. Talk to a clinician about persistent sleep problems."
+- Disclaimer footer shown on the Today page only: "Somnia is an educational sleep-rhythm tool. It is not a medical device and does not diagnose or treat any condition. Talk to a clinician about persistent sleep problems." The About, Evidence, and Privacy pages keep their own explanatory limits copy; onboarding, Planner, Plan, and report footers do not repeat it.
 - Users 18+ only. Under-18 users see a friendly block explaining Somnia is designed for adults.
 - Per the user's answer to Q8, an external clinician review is **not** a launch gate. Content remains conservative: no diagnostic claims, explicit evidence grades, red-flag referral card, and disclaimers on every relevant surface. The catalogue records an internal self-review date (`CATALOG_REVIEWED_ON`) and this limitation is noted in the privacy/about page.
 
@@ -165,6 +166,17 @@ Default state and line catalogue lives in `HANDOFF.md` section 8 and `DESIGN.md`
 - Export: JSON backup (full, re-importable) and CSV (sleep logs, events). Import: JSON backup only, validated, with replace or merge.
 - Deletion: one action wipes IndexedDB, localStorage, and cache, then resets the app.
 - Privacy page lists all of the above in plain language and states that device-level access is not protected by a Somnia PIN in v1.
+
+### 5.10 ADHD-friendly simplification (D23)
+
+- **Four primary tabs:** Today, Planner, Rhythm, You. Plan is not a tab; Today links to "See all 9 plans and recommendations". Rhythm segments: Clock, Progress, Patterns, Reports.
+- **One focus at a time:** max 1 active experiment. Today shows the active focus (or the single top suggestion with "Start this plan") and two compact ideas under "More plans you can add". With a focus active, idea rows carry no Add buttons; the helper explains "One focus at a time. Finish or remove your focus in Plan to switch."
+- **Today is calm:** header (date + one greeting, never twice), companion card, Tonight card with one primary action, focus card, more-plans card, plus slim banners only when relevant (pending clinician flag, backup due, unread report). The Consistency mini card, Insight card, and duplicate empty-state card are removed from Today.
+- **Planner is calm:** only the recommended result card is visible; secondary options, the daytime main-sleep line, and notes sit behind one "Show other options" disclosure.
+- **Plan is calm:** explainer and the full 9-plan library are collapsed by default; the active focus is the only open card.
+- **Progress is calm:** two key stats visible; the other four stats behind "More stats"; Patterns shows two cards then "Show all patterns"; report REM parts behind "See the five parts".
+- **Less repetition:** the disclaimer footer appears only on Today. Onboarding drops the unused goals chips; You merges storage, calendar, and exports into "Backup and data" and drops the unused temperature-unit control.
+- **Not removed:** every original capability (planner, circadian explainer, REM plan, consistency, patterns, reports, backup, ICS, CSV) stays reachable.
 
 ---
 
@@ -195,7 +207,7 @@ The science content in v1 draws from these sources. Exact citations for the app'
 | No push reminders (no server) | In-app prompts plus `.ics` calendar download for wind-down, lights out, and wake anchor. No dead push controls. |
 | DST and timezone bugs (the planner is all about clock times) | All time math in one pure module with DST test vectors for Europe/Berlin and America/New_York. |
 | Self-report inaccuracy | Language says "self-reported"; no stage claims; latency adjustable in Settings. |
-| Overwhelm and advice fatigue | Two active experiments, one weekly focus, recommendation library collapsed by default. |
+| Overwhelm and advice fatigue (ADHD users) | Four primary tabs; one focus at a time; one primary action per Today/Planner view; secondary stats, library, and options behind disclosures; compact copy; no duplicate greeting; no guilt. |
 | No external clinician review before launch (user decision Q8 B) | Conservative copy, evidence grades, red-flag clinician card, disclaimers, internal self-review date recorded; revisit if the app is offered publicly at scale. |
 | Content staleness | All recommendations and citations live in one frozen catalogue file with a review date. |
 | GitHub Pages routing breaks deep links or PWA scope | Use base path `/somnia/`, copy `index.html` to `404.html`, test deep links and service worker scope in a production preview before any deploy. |
@@ -234,4 +246,4 @@ No open questions remain. Any new question raised during the build goes in `HAND
 
 ## 10. Definition of done for the product
 
-Somnia v1 is done when an adult can install it on a phone and open it on a laptop, finish onboarding in under 3 minutes, log a night offline, get a correct answer for "I want to sleep at 3 pm", see their circadian rhythm explained relative to their own schedule, receive a personalized plan with at most 2 experiments, see consistency and unusual patterns after a week of logs, read a weekly report, name or keep "your cloud", export and re-import a JSON backup, export CSV, delete all data, and see no network calls carrying user data. All of this must pass the accessibility, performance, and safety checks in `HANDOFF.md` section 12, with the GitHub Pages build configuration ready even though deployment happens later.
+Somnia v1 is done when an adult can install it on a phone and open it on a laptop, finish onboarding in under 3 minutes, log a night offline, get a correct answer for "I want to sleep at 3 pm", see their circadian rhythm explained relative to their own schedule, receive a personalized plan with one active focus at a time, see consistency and unusual patterns after a week of logs, read a weekly report, name or keep "your cloud", export and re-import a JSON backup, export CSV, delete all data, and see no network calls carrying user data. All of this must pass the accessibility, performance, and safety checks in `HANDOFF.md` section 12, with the GitHub Pages build configuration ready even though deployment happens later.

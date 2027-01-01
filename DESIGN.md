@@ -1,6 +1,8 @@
 # Somnia: Design Specification
 
-> Version 1.2 · Companion to `USER_DECISIONS.md` and `HANDOFF.md`.
+> Version 1.4 · Companion to `USER_DECISIONS.md` and `HANDOFF.md`.
+> Dark-only lavender-on-black "Signal" design + ADHD-friendly simplification: 4 primary tabs, one focus at a time, one primary action per screen, progressive disclosure, footer disclaimer only on Today.
+> Dark-only lavender-on-black "Signal" design (no serif, no wellness-green, no orange): Archivo + Bricolage Grotesque + IBM Plex Mono; lavender, periwinkle, orchid, and rose on near-black. Companion named by the user (default "your cloud"), device-only storage, GitHub Pages hosting later.
 > Reflects the user's answers (dark-only theme, companion named by the user with default "your cloud", device-only storage, GitHub Pages hosting later) and the Signal redesign: no serif, no wellness-green palette, no soft rounded "calm app" look.
 > Loaded skills that shaped this document: ui-ux-pro-max (design system exploration), impeccable (product register, accessibility, anti-patterns, OKLCH palette discipline), codebase-design (module seams referenced in HANDOFF).
 
@@ -8,7 +10,7 @@
 
 ## 1. Direction
 
-**Scene sentence.** At 11:40 pm in a dark bedroom, a phone at low brightness shows an ink-black surface with warm ivory type and one vermilion line: "Lights out at 11:15. Dim now." At 7:05 am in a bright kitchen, the same ink-black surface holds an ice-blue morning line: "Light now, 10 minutes." One theme, tuned for low light and high contrast in both moments.
+**Scene sentence.** At 11:40 pm in a dark bedroom, a phone at low brightness shows an ink-black surface with warm ivory type and one lavender line: "Lights out at 11:15. Dim now." At 7:05 am in a bright kitchen, the same ink-black surface holds an pale-lavender morning line: "Light now, 10 minutes." One theme, tuned for low light and high contrast in both moments.
 
 **Brand idea:** *Night instrument.* A calm, precise sleep instrument: the circadian dial, the planner's monospace clock readout, and the pale cloud glyph. It should read like a well-designed timing device or a science journal margin, not a wellness brochure.
 
@@ -16,7 +18,7 @@
 
 **Exploration dials:** variance 4/10 (restrained), motion 3/10 (subtle, purposeful), density 4/10 (comfortable).
 
-**Color strategy:** restrained and high-contrast. A near-black neutral surface carries every screen; warm ivory ink carries the text. One hot vermilion signal marks primary actions, REM/morning data, and active states; ice blue carries sleep data and focus rings; lilac marks naps. Saturated color stays under 10% of the area. Semantic colors appear only for status.
+**Color strategy:** restrained and high-contrast, lavender on black. A near-black lavender-tinted surface carries every screen; pale lavender-ivory ink carries the text. Lavender (`#bda6ff`) is the signal for primary actions, active states, and sleep data; lighter lavender carries links and focus rings; periwinkle, orchid, and rose carry nap, REM, and alert marks. Purple shades do the brand work; saturated color stays under 15% of the area. Semantic colors appear only for status.
 
 **Typography strategy:** three families with clear jobs and no serif. **Bricolage Grotesque** for the wordmark, screen headings, and report headlines. **Archivo** for all body, buttons, labels, and forms. **IBM Plex Mono** for clock readouts, times, axis ticks, and small data labels. A large monospace time is the visual anchor of the planner and the tonight card.
 
@@ -28,39 +30,39 @@
 
 All color tokens are authored in OKLCH. Hex values are provided for quick reference and must match the OKLCH definition. Contrast ratios are enforced by `tests/unit/tokens.test.ts`, which parses `src/ui/tokens.css` and recomputes every documented pair.
 
-### 2.1 Color tokens (only palette: dark "Signal")
+### 2.1 Color tokens (only palette: dark "Signal", lavender on black)
 
 Somnia has one theme. These are the only color tokens; there is no light token set.
 
 | Token | OKLCH | Hex | Use |
 |---|---|---|---|
-| `--bg` | `oklch(0.135 0.006 265)` | `#07080b` | Page background, `meta theme-color` |
-| `--surface` | `oklch(0.185 0.007 265)` | `#111316` | Cards, sheets, sidebar |
-| `--surface-2` | `oklch(0.235 0.008 265)` | `#1c1e22` | Inset areas, tracks, pressed secondary |
-| `--ink` | `oklch(0.955 0.008 85)` | `#f3f0ea` | Warm ivory text (12.12:1 on bg, 8.07:1 on surface) |
-| `--ink-muted` | `oklch(0.80 0.012 265)` | `#babec6` | Secondary text, placeholders, helper text (6.45:1 on surface, 4.74:1 on surface-2) |
-| `--line` | `oklch(0.30 0.012 265)` | `#2b2e34` | Borders and dividers |
-| `--primary` | `oklch(0.72 0.19 38)` | `#ff7041` | Primary button fill, active indicators, REM/evening marks |
-| `--primary-hover` | `oklch(0.77 0.17 40)` | `#ff895a` | Primary hover |
-| `--primary-pressed` | `oklch(0.66 0.18 36)` | `#eb603a` | Primary pressed |
-| `--on-primary` | `oklch(0.15 0.02 38)` | `#120806` | Text and icons on primary (6.62:1; 7.48:1 on hover) |
-| `--primary-text` | `oklch(0.82 0.14 48)` | `#ffa770` | Text links, active nav label (9.32:1 on bg, 6.20:1 on surface) |
-| `--accent` | `oklch(0.80 0.085 235)` | `#86c7ed` | Ice blue: sleep data, info, focus ring |
-| `--on-accent` | `oklch(0.17 0.02 250)` | `#091018` | Text on accent (7.22:1) |
-| `--success` / `--success-soft` | `oklch(0.82 0.13 155)` / `oklch(0.24 0.04 155)` | `#79dd9f` / `#0e2517` | Success text and badge (4.76:1) |
-| `--danger` / `--danger-soft` | `oklch(0.80 0.15 22)` / `oklch(0.215 0.045 22)` | `#ff9492` / `#2b1010` | Errors, destructive, alerts (5.31:1; 5.17:1 on surface) |
-| `--info` / `--info-soft` | `oklch(0.80 0.085 235)` / `oklch(0.22 0.035 250)` | `#86c7ed` / `#0d1c2a` | Informational callouts (5.23:1) |
-| `--warning` / `--warning-soft` | `oklch(0.85 0.13 85)` / `oklch(0.24 0.04 85)` | `#f5c761` / `#281e06` | Warnings, evidence grade C (4.99:1; 6.83:1 on surface) |
-| `--chart-sleep` | `oklch(0.80 0.085 235)` | `#86c7ed` | Sleep bars and sleep-window arcs (9.63:1 on bg) |
-| `--chart-nap` | `oklch(0.78 0.10 300)` | `#c1a9ee` | Nap marks, lilac (9.20:1 on bg) |
-| `--chart-rem` | `oklch(0.72 0.19 38)` | `#ff7041` | Estimated REM/morning markers, vermilion (7.29:1 on bg) |
-| `--chart-alert` | `oklch(0.80 0.15 22)` | `#ff9492` | Target-window misses and alerts (≥7:1 on bg) |
-| `--chart-neutral` | `oklch(0.80 0.012 265)` | `#babec6` | Chart labels; gridlines are `--line` at 60% |
-| `--companion-body` | `oklch(0.84 0.025 250)` | `#bfccdb` | The cloud fill: pale slate |
-| `--companion-face` | `oklch(0.18 0.012 265)` | `#0f1217` | The cloud's eyes and mouth (7.13:1 on body) |
-| `--focus-ring` | `oklch(0.80 0.085 235)` | `#86c7ed` | 2px ice-blue focus ring, 2px offset (distinct from primary) |
+| `--bg` | `oklch(0.135 0.012 285)` | `#08080d` | Page background, `meta theme-color` |
+| `--surface` | `oklch(0.185 0.016 285)` | `#12121a` | Cards, sheets, sidebar |
+| `--surface-2` | `oklch(0.235 0.02 285)` | `#1d1d27` | Inset areas, tracks, pressed secondary |
+| `--ink` | `oklch(0.955 0.01 300)` | `#f1eff6` | Pale lavender-ivory text (12.18:1 on bg, 8.12:1 on surface) |
+| `--ink-muted` | `oklch(0.80 0.02 290)` | `#bdbcca` | Secondary text, placeholders, helper text (6.49:1 on surface, 4.76:1 on surface-2) |
+| `--line` | `oklch(0.30 0.022 285)` | `#2c2c39` | Borders and dividers |
+| `--primary` | `oklch(0.78 0.13 295)` | `#bda6ff` | Primary button fill, active indicators, sleep marks |
+| `--primary-hover` | `oklch(0.83 0.12 295)` | `#cdb8ff` | Primary hover |
+| `--primary-pressed` | `oklch(0.72 0.14 295)` | `#ab91f2` | Primary pressed |
+| `--on-primary` | `oklch(0.16 0.03 295)` | `#0e0a19` | Text and icons on primary (7.60:1; 8.24:1 on hover) |
+| `--primary-text` | `oklch(0.85 0.10 298)` | `#d5c0ff` | Text links, active nav label, focus ring (10.32:1 on bg, 6.88:1 on surface) |
+| `--accent` | `oklch(0.84 0.08 295)` | `#cec1fa` | Pale lavender: info, soft highlights |
+| `--on-accent` | `oklch(0.17 0.02 295)` | `#100e17` | Text on accent (7.70:1) |
+| `--success` / `--success-soft` | `oklch(0.82 0.10 165)` / `oklch(0.23 0.035 165)` | `#82d9b4` / `#0b2219` | Success text and badge (5.07:1) |
+| `--danger` / `--danger-soft` | `oklch(0.80 0.14 5)` / `oklch(0.22 0.045 5)` | `#ff95b2` / `#2c1118` | Errors, destructive, alerts (5.23:1; 6.00:1 on surface) |
+| `--info` / `--info-soft` | `oklch(0.84 0.08 295)` / `oklch(0.22 0.035 290)` | `#cec1fa` / `#1a182a` | Informational callouts (5.55:1) |
+| `--warning` / `--warning-soft` | `oklch(0.85 0.11 80)` / `oklch(0.24 0.04 80)` | `#f4c677` / `#291d07` | Warnings, evidence grade C (5.03:1; 6.91:1 on surface) |
+| `--chart-sleep` | `oklch(0.78 0.13 295)` | `#bda6ff` | Sleep bars and sleep-window arcs (9.18:1 on bg) |
+| `--chart-nap` | `oklch(0.76 0.10 265)` | `#92b0f1` | Periwinkle, nap marks (9.03:1 on bg) |
+| `--chart-rem` | `oklch(0.77 0.13 325)` | `#de96e2` | Orchid, REM/morning markers (8.87:1 on bg) |
+| `--chart-alert` | `oklch(0.80 0.14 5)` | `#ff95b2` | Rose, target-window misses and alerts (9.01:1 on bg) |
+| `--chart-neutral` | `oklch(0.80 0.02 290)` | `#bdbcca` | Chart labels; gridlines are `--line` at 60% |
+| `--companion-body` | `oklch(0.86 0.04 295)` | `#d2cce9` | The cloud fill: pale lavender |
+| `--companion-face` | `oklch(0.17 0.025 295)` | `#100d19` | The cloud's eyes and mouth (8.04:1 on body) |
+| `--focus-ring` | `oklch(0.85 0.10 298)` | `#d5c0ff` | 2px lavender focus ring, 2px offset |
 
-Rules: never put body copy on `--primary` or `--accent` unless the token is `--on-primary` or `--on-accent`; placeholder text uses `--ink-muted`, never a darker gray (it would fail contrast on dark). Soft semantic backgrounds are reserved for badges and inline callouts with the matching semantic text token. Set `color-scheme: dark` on `<html>` so native controls, scrollbars, and form elements follow. Dark mode is the only mode: do not ship `prefers-color-scheme` branches or light fallbacks. Geometry is tighter than a typical consumer app: radii 4 / 8 / 12px, hairline 1px borders, no soft blobs.
+Rules: never put body copy on `--primary` or `--accent` unless the token is `--on-primary` or `--on-accent`; placeholder text uses `--ink-muted`, never a darker gray (it would fail contrast on dark). Soft semantic backgrounds are reserved for badges and inline callouts with the matching semantic text token. Set `color-scheme: dark` on `<html>` so native controls, scrollbars, and form elements follow. Dark mode is the only mode: do not ship `prefers-color-scheme` branches or light fallbacks. Geometry is tighter than a typical consumer app: radii 4 / 8 / 12px, hairline 1px borders, no soft blobs. Dialogs and sheets must be opaque: `dialog` background is `var(--surface)` in unlayered CSS as well as via Tailwind's `bg-surface` class, because unlayered element rules override layered utilities.
 
 ### 2.2 Typography
 
@@ -115,8 +117,8 @@ Motion rules: transform and opacity only; nothing waits on animation to become v
 ## 3. Theme logic (dark only)
 
 - One theme, always dark. There is no theme swatch, no system-preference switch, no time-of-day inversion, and no theme flash to prevent.
-- `<html>` carries `data-theme="dark"` and `color-scheme: dark` statically; `meta[name="theme-color"]` is `#07080b`.
-- `index.html` uses inline `style="background:#07080b"` on `<html>` (or the token equivalent) so first paint matches before CSS loads.
+- `<html>` carries `data-theme="dark"` and `color-scheme: dark` statically; `meta[name="theme-color"]` is `#08080d`.
+- `index.html` uses inline `style="background:#08080d"` on `<html>` (or the token equivalent) so first paint matches before CSS loads.
 - Do not add `@media (prefers-color-scheme: light)` overrides. Every component is built and tested against the single token table in section 2.1.
 - There is no time-of-day theme switch. The circadian idea lives in the Rhythm screen and the dark palette.
 
@@ -151,10 +153,10 @@ Every interactive component ships all states: default, hover, focus-visible, act
 
 ### 4.4 Navigation
 
-- **Mobile (< 1024px):** fixed bottom tab bar, height 56px + safe-area inset, `--surface`, 1px top border. Five items, icon 24px above an 11px label. Order: **Today** (House), **Plan** (ListChecks), **Planner** (Clock3), **Rhythm** (CircleDot), **You** (UserRound). Active: `--primary-text` icon and label, weight 600, 2px top indicator centered over the tab. Inactive: `--ink-muted`. Current route also sets `aria-current="page"`.
+- **Mobile (< 1024px):** fixed bottom tab bar, height 56px + safe-area inset, `--surface`, 1px top border. Four items, icon 24px above an 11px label. Order: **Today** (House), **Planner** (Clock3), **Rhythm** (CircleDot), **You** (UserRound). Active: `--primary-text` icon and label, weight 600, 2px top indicator centered over the tab. Inactive: `--ink-muted`. Current route also sets `aria-current="page"`. The full plan library (`/plan`) is a secondary screen reached from Today ("See all 9 plans") and is not a primary tab: fewer choices, less overwhelm.
 - **Mobile top bar:** 56px, screen title (h1 below the bar on scroll pages) and page-level actions on the right. No hamburger for primary navigation.
-- **Desktop (≥ 1024px):** sidebar 248px with wordmark at top, the same five destinations as 44px rows (icon + label), active row uses `--surface-2` background and `--primary-text`. At the bottom: the companion mini (40px) with a quiet "Saved on this device" line and a small "Export backup" link.
-- **Rhythm segments:** a segmented control (Clock, Consistency, Patterns, Reports) below the h1 on all breakpoints; each maps to its own route so back and deep links work. On mobile, the segment strip scrolls horizontally only if it cannot fit, with no hidden items at 320px (labels shorten to Clock, Steady, Patterns, Reports at < 360px).
+- **Desktop (≥ 1024px):** sidebar 248px with wordmark at top, the same four destinations as 44px rows (icon + label), active row uses `--surface-2` background and `--primary-text`. At the bottom: the companion mini (40px) with a quiet "Saved on this device" line and a small "Export backup" link.
+- **Rhythm segments:** a segmented control (Clock, Progress, Patterns, Reports) below the h1 on all breakpoints; each maps to its own route (`/rhythm`, `/rhythm/progress`, `/rhythm/patterns`, `/rhythm/reports`) so back and deep links work. `/rhythm/consistency` stays as an alias for old links. On mobile, four short labels always fit; no scrolling needed.
 
 ### 4.5 Sheets, dialogs, toasts, skeletons
 
@@ -168,7 +170,7 @@ Every interactive component ships all states: default, hover, focus-visible, act
 
 The companion is a cloud character with no default proper name. The user may name it in You under **Your cloud**; every label uses that name when set and falls back to **"your cloud"** when blank. In component code and docs it is called "the companion" (component `<CloudCompanion />`).
 
-- **Anatomy (SVG, viewBox 0 0 120 96):** one closed cloud silhouette (flat bottom, 4 soft puffs) filled `--companion-body` (pale slate); two 5px circle eyes `--companion-face`; a 2px stroke mouth arc, all in the same dark ink. No cheeks, no outline, no drop shadow, no 3D, no gradients. The pale cloud on ink-black is the signature glyph; keep it flat and graphic.
+- **Anatomy (SVG, viewBox 0 0 120 96):** one closed cloud silhouette (flat bottom, 4 soft puffs) filled `--companion-body` (pale lavender); two 5px circle eyes `--companion-face`; a 2px stroke mouth arc, all in the same dark ink. No cheeks, no outline, no drop shadow, no 3D, no gradients. The pale cloud on ink-black is the signature glyph; keep it flat and graphic.
 - **States:**
 
 | State | Eyes | Mouth | When |
@@ -202,15 +204,15 @@ All chart colors are paired with text or a shape: never color alone. Charts expo
 
 ```
 /welcome                     Onboarding (6 steps, internal step state; redirect here if incomplete)
-/today                       Home: companion, tonight's window, quick log, consistency mini, insight
-/plan                        REM improvement plan, active experiments, recommendation library
+/today                       Home: companion, tonight's window, quick log, one focus, more plans
 /planner                     Sleep and nap planner (sleep-at and wake-at)
 /rhythm                      Circadian clock explainer (segment: Clock)
-/rhythm/consistency          Regularity metrics and NightTimingChart
+/rhythm/progress             Regularity score, two key stats, timing chart, logging calendar
 /rhythm/patterns             Unusual patterns feed and event journal
 /rhythm/reports              Weekly report archive
 /rhythm/reports/:weekStart   Single weekly report snapshot
-/you                         Profile, companion name, schedule, appearance, data, about
+/plan                        Secondary screen (not in the tab bar): full REM plan + 9-plan library
+/you                         Profile, companion name, schedule, backup and data, about
 /you/evidence                Evidence grades, references, disclaimer
 /you/privacy                 Privacy policy and data controls
 ```
@@ -236,25 +238,33 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 
 **States:** validation errors inline under the relevant field; health step always allows Continue after flags are acknowledged; loading only on final save (under 300ms locally, button shows spinner).
 
-### 6.2 Today (`/today`)
+### 6.2 Today (`/today`)`
 
-**Purpose:** answer "What do I do right now?" in one screen.
+The screen answers two questions fast: "What do I do right now?" and "What is my one focus?" Designed for ADHD users: one primary action, at most four cards, no duplicate greeting, no lingering empty boxes.
 
-**Mobile layout (top to bottom):**
+**Full-width header:** date line (e.g. "Monday, June 15") in 14px muted, then the Bricolage h1 greeting ("Good afternoon, Sam" or "Good afternoon"). The greeting appears once only.
 
-1. Greeting: "Good morning, Sam" (or "Good morning"), time-aware, 16px muted above the Bricolage display h1.
-2. **Companion hero:** 96px companion in a calm horizontal band with its current line as a 17px sentence (the real text, not inside the SVG). Below: subtle chip with a check icon, "Saved on this device" (static; no cloud icon).
-3. **Tonight card:** label "Tonight" + date. Wake anchor as the dominant time ("Wake 7:00 am"), bed window as a band ("Lights out 11:15 pm to 11:45 pm"), target in-bed duration ("7 h 45 m in bed, about 7 h 30 m asleep"). When the window is open now, switch the border to `--primary-text` and copy to "Your window is open. Lights out when you're ready." Actions: primary **"Going to sleep now"** (creates an open sleep session in local storage, button becomes "I'm awake" on the same card after the sheet confirms) or, if a session is open, primary **"I'm awake"** and secondary "Edit start time". If a start exists but no wake and it is over 16 hours old, show an inline notice with "Finish log" and "Discard". Secondary text action "Add a sleep or nap manually" opens the log sheet.
-4. **Consistency mini:** "Regularity 68, Building" with a single 8-point mini trend line, plus "Wake times vary by 38 min" and a link "See your consistency". When fewer than 3 nights: "Log 3 nights to see your regularity" with a progress of 3 dots.
-5. **This week's focus:** compact experiment card (title, "Today" with two buttons "Done" and "Not today", progress 5/7 dots). If no active experiment: "Your plan is ready" linking to Plan.
-6. **Insight card:** one item only: newest unconfirmed notice pattern, or report ready, or a gentle duration note. Link to Patterns or Report. If a clinician flag exists, the clinician card replaces the insight card and moves to the top of the screen.
-7. No bottom-of-screen clutter. Bottom nav persists.
+**Slim banners (only when relevant):**
+- Clinician flag card when a red flag is pending (not dismissible without the explicit acknowledgment).
+- Backup reminder as a slim one-line bar (Export backup / Later), not a card, when due.
+- Weekly report ready as a slim one-line link row with a chevron, not a card.
 
-**Desktop:** two columns. Left: greeting, companion hero, Tonight card, quick log. Right: Consistency mini, This week's focus, Insight or clinician card. Sticky sidebar.
+**Single column, max-width 720px centered on desktop (calm and balanced; no empty side column):**
+1. **Companion card (compact):** 80px companion, one line, a small "Saved on this device" check row. No extra stats.
+2. **Tonight card:** "Tonight" label, wake anchor in monospace ("Wake 7:00 am"), "Lights out 11:15 pm to 11:45 pm", "About 7 h 30 m asleep. Your 7 to 9 hour range." One primary button: **Going to sleep now** (becomes **I'm awake** when a session is open), plus a ghost **Add a sleep or nap** button. Open-session recovery and window states as before (window open / closed, stale session notice). No other controls.
 
-**States:** first-day (no logs) shows Tonight window from onboarding and a "Log your first night" helper; loading skeletons for each block; a storage write failure shows an inline danger callout "Couldn't save to this device. Check that this browser has free storage space, then try again." with a Retry button and keeps the form data in memory; timezone changed since last visit shows a dismissible notice "Your timezone changed to X. Times now display in X." and the profile updates.
+3. **This week's focus card (one focus only):**
+   - If an experiment is active: title, grade badge, the exact "how" line, a 7-day progress bar with "3 of 7 days", and today's check-in (**Done today** for manual experiments; "Tracked automatically from your logs" for auto-measured ones). Link "Open your plan" to `/plan`.
+   - If no experiment is active: the single top suggestion (title, grade, why, how) with one primary button **Start this plan** and helper "One focus at a time. You can change it later in Plan."
+4. **More plans you can add card (discovery without clutter):** helper line. When nothing is active: "Prefer something else? Add one of these instead." plus up to two compact rows (title, grade, one-line why, **Add to plan** button). When a focus is active: "One focus at a time. Finish or remove your focus in Plan to switch." and the two rows appear without buttons. Link "See all 9 plans and recommendations" → `/plan`.
 
-**Sleep log sheet:** kind segmented (Night / Nap), start and wake time fields with date labels, quality 1 to 5 (faces are banned; use 5 labeled dots: "Very poor" to "Very good"), awakenings stepper (0+), note (140 char max, optional). Save is primary. Validation: wake must be after start; a night over 16 hours asks "Is that right?" before saving.
+**Removed from Today (moved or dropped for calm):** the Consistency mini card, the Insight card, the separate empty-state card (the focus card handles day one), and the second greeting line.
+
+**Footer:** only the Today page carries the disclaimer footer: "Somnia is an educational sleep-rhythm tool. It is not a medical device and does not diagnose or treat any condition. Talk to a clinician about persistent sleep problems." Other pages do not repeat this footer.
+
+**States:** first-day (no logs) shows the Tonight window and the focus card with the first suggestion; storage failure shows the inline danger callout with Retry; timezone change notice remains dismissible.
+
+**Sleep log sheet:** kind segmented (Night / Nap), start and wake time fields, quality 1 to 5, awakenings stepper, note (140 char max). Save is primary. The dialog and sheet must be fully opaque (surface `#12121a`), never transparent.
 
 ### 6.3 Plan (`/plan`)
 
@@ -263,9 +273,9 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 **Sections:**
 
 1. Header: Bricolage display h1 "Your REM plan". Confidence chip: "Provisional" until 7 logged nights, then "Personalized". Under it, a one-sentence status: "Built from your wake anchor, 7 nights logged, and your habits."
-2. **What supports REM** (collapsible explainer, open on first visit only): three plain lines: "Enough total sleep, usually 7 to 9 hours"; "A regular sleep and wake window"; "A clock that gets light in the morning and less at night, with less alcohol in the evening." Footnote line in 12px: "Somnia doesn't measure REM. This plan targets the behaviors linked with REM-protective sleep." Link to Evidence.
-3. **This week's focus:** one or two active experiment cards. Each card: title, evidence badge (A/B/C), why-this-now sentence, "How" line with the exact action and time (e.g., "Caffeine cutoff 2:15 pm"), 7-day progress dots, and today's check-in: secondary "Done today" (turns into a success state with check icon and "Done today"; reversible via toast Undo) and ghost "Not today". Dismiss via overflow menu -> confirm "Remove from this week's plan?" Ends with "Ends in 3 days".
-4. **Recommendation library:** grouped by Morning, Day, Evening, Night. Each row is a disclosure: title, evidence badge, status pill (Suggested / Active / Done / Dismissed). Expanded: "Why it helps" (1 to 2 sentences), "How to do it" (specific), "Evidence" (grade + author/year, link to `/you/evidence#ref-id`). Action: "Add to my plan". When 2 experiments are active, the button is disabled with inline reason "Finish or remove one active experiment first." If a recommendation is already active, show "In your plan".
+2. **What supports REM** (collapsed by default): three plain lines: "Enough total sleep, usually 7 to 9 hours"; "A regular sleep and wake window"; "A clock that gets light in the morning and less at night, with less alcohol in the evening." Footnote line in 12px: "Somnia doesn't measure REM. This plan targets the behaviors linked with REM-protective sleep." Link to Evidence.
+3. **This week's focus (one focus at a time):** at most one active experiment card. Title, evidence badge (A/B/C), why, "How" line with the exact action and time, 7-day progress dots, x of 7 days, today's check-in (**Done today**, reversible via toast Undo; auto-measured experiments show "Tracked automatically"). **Remove** sets the experiment to dismissed with an Undo toast so another can be chosen. With a focus active, library add buttons are disabled with "Finish or remove your current focus first."
+4. **Recommendation library:** lives inside one collapsed disclosure ("Recommendation library · 9 plans") so the page opens calm. Inside: the Grade A foundation row, then areas Morning, Day, Evening, Night; each row is a disclosure: title, evidence badge, status pill (Suggested / Active / Done / Dismissed). Expanded: why, how, evidence grade + source links. Action: "Add to my plan" (disabled while a focus is active, with the inline reason). If already active, show "In your plan".
 5. **Measured, not guessed** (footer note): "Somnia uses self-reported sleep and your schedule. It doesn't measure sleep stages or diagnose conditions." Link to Evidence.
 
 **States:** provisional (no or few logs, rationale says "based on your onboarding answers"); report-ready callout at top when a report is unread; if all recommendations done or dismissed, empty state "Nothing active. Add a new experiment when you're ready." with a "Show suggestions" action.
@@ -280,9 +290,9 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 2. Mode segmented control: **Sleep at** | **Wake at**.
 3. Time field (large, 24px text) with explicit AM/PM, quick chips "Now" and "In 1 hour" (the second only in Sleep at mode), and resolved date line "Today" / "Tomorrow" / weekday.
 4. In Sleep at mode: intent segmented control **Auto · Nap · Main sleep** (default Auto, helper line explains what Auto chose: "Auto: this is a nap time for you").
-5. Results stack (recomputed on change with 150ms debounce, no submit button, results announced via `aria-live="polite"`):
+5. Results stack (recomputed on change with 150ms debounce, no submit button, results announced via `aria-live="polite"`). **Only the single recommended result card is visible by default**; everything else sits behind one "Show other options" disclosure:
    - Primary result card: `--surface`, 16px radius, top label ("Recommended nap" or "Recommended wake time"), big time (32px tabular, e.g., "4:45 pm"), duration line ("About 1 h 45 m in bed, about 90 min asleep"), one-line reason ("One full 90-minute cycle gives your brain a chance to reach REM in the final part."), tag chip ("REM window: likely in final third" or "REM: not expected"), and the caveat callout if any.
-   - Secondary option cards (one or two): same structure, compressed, no primary CTA.
+   - Secondary option cards and the "Need a full night starting at …?" line, inside the closed "Show other options" disclosure with the calculation notes.
    - "Tonight's window" link: "Set 11:15 pm to 7:00 am as tonight's window" only when results are within the user's normal day? Keep the planner focused: a secondary "Add to calendar" downloads `.ics` for that nap/sleep block. No hidden state change.
    - Day-time main-sleep caveat: when intent is main sleep outside the night window: warning-soft callout "A main sleep from 3:00 pm runs against your body clock. Choose this only if daytime sleep is required by your schedule." with a ghost "Treat as a nap instead".
    - Late-nap caveat: when a full-cycle nap ends within 4 hours of target bedtime: info callout "This nap ends close to your bedtime. The 20-minute reset is less likely to steal your sleepiness tonight." and the quick reset card gets the "Recommended" label instead.
@@ -315,12 +325,12 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 
 **States:** baseline schedule comes from onboarding before any logs; after logs, copy notes "Your usual sleep start is 11:40 pm (7-night median)". Screen-reader text list duplicates all dial info. Reduced motion: no dial animation.
 
-### 6.6 Rhythm: Consistency (`/rhythm/consistency`)
+### 6.6 Rhythm: Progress (`/rhythm/progress`)
 
 **Sections:**
 
 1. **Regularity score card:** big value (e.g., "74 / 100"), band label "Steady", delta vs previous 7 days ("+6 vs last week") when data allows, one-line meaning ("You're asleep and awake at about the same times each day."). "How this works" disclosure explains SRI in plain language and shows the formula reference (Phillips et al., 2017). Fewer than 3 logged nights: "Baseline building: log 3 nights for a score." with progress.
-2. **Metric rows** (2-column grid on desktop, stacked mobile): Wake-time SD ("38 min" with "Under 30 min is very steady"), Sleep midpoint (mean clock time + variation), Social jetlag ("Weekend midpoint is 52 min later" when weekend logs exist, else "Log a weekend night to see this"), Target adherence ("5 of 7 nights in your window"), Logging streak, Anchor streak.
+2. **Two key stats** (2-column grid): Wake-time spread and Sleep midpoint. The other four (social jetlag, nights in window, logging streak, anchor streak) sit inside a collapsed "More stats" disclosure so the screen stays light.
 3. **NightTimingChart** (14 nights) with target band, legend, "Show as table".
 4. **LoggingHeatStrip** (28 days) with legend "Logged / On window / No log".
 5. **8-week trend:** TrendLine of regularity score across stored weekly reports (hidden until 2+ reports exist).
@@ -333,7 +343,7 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 **Sections:**
 
 1. Header with "Log unusual event" secondary button (opens sheet).
-2. **Unusual patterns** feed: newest first, max 5 visible then "Show older". Each pattern card: severity icon (info, notice, flag using info/warning/danger tokens + text label, never color alone), title ("Bedtime drifted later"), evidence line with numbers ("3 of the last 7 nights started more than 2 hours after your 7-night median of 11:40 pm"), one suggestion ("Pick a consistent lights-out alarm for the next 3 nights"), and actions "That's true" (confirm) / "Not for me" (dismiss). Dismissed patterns hide for 14 days; confirmed patterns collapse to a single line with a check.
+2. **Unusual patterns** feed: newest first, max 2 visible then "Show all patterns" (ADHD-friendly: the most important signal first). Each pattern card: severity icon (info, notice, flag using info/warning/danger tokens + text label, never color alone), title ("Bedtime drifted later"), evidence line with numbers ("3 of the last 7 nights started more than 2 hours after your 7-night median of 11:40 pm"), one suggestion ("Pick a consistent lights-out alarm for the next 3 nights"), and actions "That's true" (confirm) / "Not for me" (dismiss). Dismissed patterns hide for 14 days; confirmed patterns collapse to a single line with a check.
 3. **Event journal:** list of day events grouped by date, each row shows type icon, time, optional amount/note, edit/delete. Empty state: "No events logged. Add caffeine, alcohol, stress, travel, illness, or a shift to see what lines up with your sleep."
 4. **Event sheet:** type chips (Caffeine, Alcohol, Exercise, Screen time, Late meal, Stress, Travel, Illness, Shift, Other), time field, optional amount/note (100 char max), Save. Naps are logged as sleep, not events.
 
@@ -352,18 +362,16 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 5. **What stood out:** top pattern card or "No unusual patterns this week."
 6. **Experiments:** cards for experiments active that week. Each row: title, adherence ("5 of 7 days"), outcome chip: "You stuck with it" / "Partly" / "Not enough data" (never "failed"), and one observed association line or "Keep going to see a pattern." No causal claims.
 7. **Next week's focus:** one suggested experiment card with "Add to my plan" (or "Already in your plan").
-8. Footer: disclaimer line + "Generated from your self-reported logs on [date]." Data quality tag when partial ("4 of 7 nights logged; treat numbers as a sketch").
+8. Footer: "Generated from your self-reported logs on [date]." (no repeated disclaimer). Data quality tag when partial ("4 of 7 nights logged; treat numbers as a sketch"). The REM-support parts list is collapsed behind "See the five parts".
 
 ### 6.9 You (`/you`) and sub-pages
 
 **Rows grouped in sections:**
 
-- **Profile:** display name (optional), timezone (auto-detected, editable select), temperature unit, time format (12h default, 24h).
+- **Profile:** display name (optional), timezone (auto-detected, read-only), time format (12h default, 24h). The unused temperature unit control is removed from the UI.
 - **Your cloud:** companion name field (44px text input, max 24 characters, placeholder "your cloud") with helper "Leave blank and we'll call it your cloud." Live preview: the current companion line under a 96px companion updates with the chosen name. No other companion settings.
 - **Schedule:** wake anchor (time), target bedtime window (derived, read-only with explanation), time to fall asleep, sleep need. Editing the anchor recalculates the plan; show an inline preview of the new window and a "Save changes" primary button only when dirty.
-- **Device storage:** a quiet status block: "Everything is saved on this device. There is no account and nothing leaves your browser." Under it: "Last backup: [date]" or "No backup yet" with "Export backup (JSON)" primary-secondary and "Import backup" ghost. Helper: "Use a backup file to move data to another phone or laptop, or to keep a copy safe if you clear your browser." When import is chosen: file picker then a dialog with two choices: "Replace everything" (danger-outline) and "Merge with this device" (newer edits win), with counts of records to add or update and a Cancel. Invalid file error: "That file isn't a Somnia backup, or it's from a newer version."
-- **Calendar:** "Download bedtime and wake times (.ics)" secondary button with helper "Adds tonight's window to your calendar app. It updates only when you download again."
-- **Data:** "Export sleep logs (CSV)", "Export events (CSV)", "Delete all data" (danger, separated by 32px and a divider). Delete dialog requires typing "DELETE", offers export first, and on confirm wipes IndexedDB, localStorage, and cache, then returns to onboarding.
+- **Backup and data (one merged section):** a quiet status block ("Everything is saved on this device. There is no account and nothing leaves your browser."), "Last backup: [date]", then buttons: **Export backup (JSON)**, **Import backup** (same dialog with Replace/Merge as before), and a row of ghost buttons: **Calendar file (.ics)**, **Export sleep logs (CSV)**, **Export events (CSV)** with one short helper line. Below a divider: **Delete all data** (danger-outline; dialog requires typing "DELETE", offers export first, wipes IndexedDB, localStorage, cache, and service worker, then returns to onboarding).
 - **About:** Somnia version, "Evidence and references", "Privacy", "Terms of use" (short plain-language). The About footer states: "Educational tool. Not a medical device. Content self-reviewed, not externally clinically reviewed."
 - `/you/evidence`: explainer of evidence grades, the reference list with anchors, the full disclaimer.
 - `/you/privacy`: what is stored (on this device only), where (IndexedDB in this browser), what is never collected (no accounts, no servers, no trackers, no analytics), how to export/import/delete, the fact that data is not encrypted by the app and anyone with the unlocked device and browser can open it, and that the app makes no network requests carrying user data. No processor or third-party name is needed because there is no backend.
@@ -378,7 +386,7 @@ Guards: no profile or incomplete onboarding redirects to `/welcome`. A shared re
 - On iOS standalone PWA, respect `env(safe-area-inset-bottom)` and do not cover the home indicator with the tab bar.
 - Orientation: portrait primary; landscape phone keeps the bottom nav but allows horizontal two-column Today if width ≥ 700px.
 - No horizontal overflow at 320px. Long timezone names and companion names wrap (`overflow-wrap: anywhere`).
-- Installability: manifest with name Somnia, short_name Somnia, `display: standalone`, theme_color and background_color `#07080b`, 192/512 maskable icons, apple-touch-icon. An inline install card appears on Today after the second visit, dismissed permanently via localStorage; never a blocking banner.
+- Installability: manifest with name Somnia, short_name Somnia, `display: standalone`, theme_color and background_color `#08080d`, 192/512 maskable icons, apple-touch-icon. An inline install card appears on Today after the second visit, dismissed permanently via localStorage; never a blocking banner.
 - Device-only behavior: no loading states wait on a network. A one-line device note in You explains that phone and laptop keep separate copies unless a backup file is exported and imported. GitHub Pages hosting later uses `<base>` `/somnia/`; client routes stay clean paths and the 404 fallback is handled by the build (see HANDOFF section 9), not by the design.
 
 ---
@@ -494,14 +502,16 @@ No random line selection: choose deterministically from the inputs, stable withi
 
 ## 13. Design QA checklist
 
-- [ ] Tokens used (no raw hex in components); dark-only token table is the only palette; no light-theme or theme-switcher remnants; documented contrast pairs pass.
+- [ ] Tokens used (no raw hex in components); dark-only lavender-on-black token table is the only palette; no orange/vermilion, light-theme, or theme-switcher remnants; documented contrast pairs pass.
+- [ ] The sleep log sheet and every dialog are fully opaque (computed background rgb(18, 18, 26)); no transparent sheet or empty-state duplication on Today.
 - [ ] Every screen fits 320px to 1440px without horizontal scroll; bottom nav clears the safe area; inputs are 16px on mobile.
 - [ ] All interactive states present: default, hover, focus-visible, pressed, disabled, loading, error.
 - [ ] Focus order matches visual order; route changes move focus to h1; sheets trap focus, close on Escape, return focus.
 - [ ] Charts have text summaries, table alternatives, keyboard-operable marks, and 3:1 marks.
 - [ ] The companion is `aria-hidden`; every state has its line as real text; unnamed companion displays "your cloud"; idle motion stops under reduced motion.
 - [ ] Planner 3 pm example matches USER_DECISIONS.md and HANDOFF.md exactly (4:45 pm primary, 3:20 pm secondary, 9:15 pm / 10:45 pm / 12:15 am under Main sleep).
-- [ ] Copy has no em dashes, exclamation marks, guilt phrases, or medical claims; disclaimer present in onboarding, About, report footer.
+- [ ] Copy has no em dashes, exclamation marks, guilt phrases, or medical claims; the disclaimer footer appears on Today only (not on Planner, Plan, Reports, or onboarding).
+- [ ] ADHD-friendly checks: four primary tabs, one focus at a time, one primary action per Today and Planner view, no duplicate greeting, no dead or disabled Add buttons on Today.
 - [ ] Empty, loading, offline, partial-data, and error states exist for Today, Plan, Planner, Rhythm, Reports.
 - [ ] No anti-pattern from section 12 present.
 - [ ] Touch targets ≥ 44px with ≥ 8px spacing; time field usable one-handed; planner recompute does not move focus.

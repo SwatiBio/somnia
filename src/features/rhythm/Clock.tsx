@@ -152,8 +152,8 @@ export function Clock() {
       </section>
 
       <div className="flex flex-wrap gap-x-6 gap-y-1 border-t border-line pt-4 text-sm">
-        <Link to="/rhythm/consistency" className="inline-flex min-h-9 items-center gap-1 font-medium text-primary-text">
-          See your consistency <ChevronRight size={16} aria-hidden="true" />
+        <Link to="/rhythm/progress" className="inline-flex min-h-9 items-center gap-1 font-medium text-primary-text">
+          See your progress <ChevronRight size={16} aria-hidden="true" />
         </Link>
         <Link to="/rhythm/reports" className="inline-flex min-h-9 items-center gap-1 font-medium text-primary-text">
           Read your latest report <ChevronRight size={16} aria-hidden="true" />

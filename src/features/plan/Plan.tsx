@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { Check, ChevronDown, Plus } from 'lucide-react';
 import { buildRemPlan, isAutoMeasured } from '../../domain/remPlan';
 import { localDateOf } from '../../domain/time';
-import { CLINICAL_COPY, EVIDENCE_GRADE_NOTE, FOUNDATION, GRADES } from '../../domain/catalog';
+import { EVIDENCE_GRADE_NOTE, FOUNDATION, GRADES } from '../../domain/catalog';
 import type { ExperimentDef, ExperimentKey } from '../../domain/types';
 import { useSomnia } from '../../hooks/useSomniaData';
 import { useNow } from '../../hooks/useNow';
@@ -66,7 +66,7 @@ export function Plan() {
   };
 
   async function handleStart(key: ExperimentKey) {
-    if (activeCount >= 2) return;
+    if (activeCount >= 1) return;
     await startExperiment(key, new Date(), tz, store);
     showToast({ message: 'Added to this week’s plan.' });
   }
@@ -105,7 +105,7 @@ export function Plan() {
         </div>
         <p className="mt-1.5 text-[15px] text-ink-muted">
           {plan.confidence === 'personalized'
-            ? `Built from your wake anchor, ${plan.active.length > 0 ? 'your recent logs' : 'your recent logs'}, and your habits.`
+            ? 'Built from your wake anchor, your recent logs, and your habits.'
             : 'Built from your onboarding answers. It becomes personalized after 7 logged nights.'}
         </p>
       </header>
@@ -122,7 +122,7 @@ export function Plan() {
       )}
 
       <Card>
-        <details open={plan.active.length === 0}>
+        <details>
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-[17px] font-semibold text-ink">
             What supports REM
             <ChevronDown size={18} aria-hidden="true" className="text-ink-muted" />
@@ -222,9 +222,13 @@ export function Plan() {
       </section>
 
       <section>
-        <SectionTitle title="Recommendation library" />
-
-        <Card className="mb-4">
+        <Card>
+          <details>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xl font-semibold text-ink">
+              Recommendation library <span className="flex items-center gap-1 text-sm font-normal text-ink-muted">9 plans <ChevronDown size={16} aria-hidden="true" /></span>
+            </summary>
+            <div className="mt-4 space-y-4">
+              <div className="rounded-lg border border-line bg-bg p-4">
           <div className="flex flex-wrap items-center gap-2">
             <p className="text-[17px] font-semibold text-ink">{FOUNDATION.title}</p>
             <Badge tone="success">Grade A · Always on</Badge>
@@ -237,13 +241,13 @@ export function Plan() {
               R1
             </Link>
           </p>
-        </Card>
+              </div>
 
         {AREAS.map((area) => {
           const items = plan.library.filter((d) => d.area === area.key);
           if (items.length === 0) return null;
           return (
-            <div key={area.key} className="mb-4">
+            <div key={area.key}>
               <h3 className="mb-2 text-sm font-semibold uppercase tracking-wide text-ink-muted">{area.label}</h3>
               <div className="overflow-hidden rounded-xl border border-line bg-surface">
                 {items.map((def, index) => {
@@ -285,14 +289,14 @@ export function Plan() {
                               <Button
                                 size="sm"
                                 variant="secondary"
-                                disabled={activeCount >= 2}
+                                disabled={activeCount >= 1}
                                 onClick={() => handleStart(def.key)}
                               >
                                 Add to my plan
                               </Button>
-                              {activeCount >= 2 && (
+                              {activeCount >= 1 && (
                                 <p className="mt-1.5 text-sm text-ink-muted">
-                                  Finish or remove one active experiment first.
+                                  Finish or remove your current focus first.
                                 </p>
                               )}
                             </>
@@ -306,6 +310,9 @@ export function Plan() {
             </div>
           );
         })}
+            </div>
+          </details>
+        </Card>
       </section>
 
       <footer className="space-y-2 border-t border-line pt-4 text-xs text-ink-muted">
@@ -316,7 +323,6 @@ export function Plan() {
           </Link>
         </p>
         <p>{EVIDENCE_GRADE_NOTE}</p>
-        <p>{CLINICAL_COPY.disclaimerShort}</p>
       </footer>
     </div>
   );

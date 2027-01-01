@@ -36,6 +36,13 @@ test.describe('Somnia core journeys', () => {
     await expect(page.locator('#main').getByText('Saved on this device').first()).toBeVisible();
     await expect(page.locator('#main').getByTestId('companion')).toBeVisible();
     await expect(page.getByText('Wake 7:00 am')).toBeVisible();
+    await expect(page.getByText("This week's focus")).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Start this plan' })).toBeVisible();
+    await expect(page.getByText('More plans you can add')).toBeVisible();
+    await page.getByRole('button', { name: 'Add to plan' }).first().click();
+    await expect(page.getByText('Added to this week’s plan.')).toBeVisible();
+    await expect(page.getByText(/One focus at a time/)).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Done today' })).toBeVisible();
     await assertNoHorizontalOverflow(page);
 
     // Planner
@@ -44,16 +51,18 @@ test.describe('Somnia core journeys', () => {
     await page.getByLabel('I want to sleep at').fill('3:00 pm');
     await expect(page.getByText('Recommended nap')).toBeVisible();
     await expect(page.getByText('4:45 pm').first()).toBeVisible();
-    await expect(page.getByText('3:20 pm')).toBeVisible();
     await expect(page.getByText(/chance to reach REM in the final third/i)).toBeVisible();
+    await expect(page.getByText('Show other options')).toBeVisible();
 
     await page.getByRole('button', { name: 'Main sleep' }).click();
     await expect(page.getByText(/runs against your body clock/i)).toBeVisible();
     await page.getByRole('button', { name: 'Nap' }).click();
     await page.getByRole('button', { name: 'Auto' }).click();
 
-    // disclosure with daytime main sleep options
-    await page.getByText(/Need a full night starting at 3:00 pm/i).click();
+    // Other options (including the daytime main-sleep line) are behind a single disclosure.
+    await page.getByText('Show other options').click();
+    await expect(page.getByText('3:20 pm')).toBeVisible();
+    await expect(page.getByText(/Need a full night starting at 3:00 pm/i)).toBeVisible();
     await expect(page.getByText('9:15 pm')).toBeVisible();
     await expect(page.getByText('10:45 pm')).toBeVisible();
     await expect(page.getByText('12:15 am')).toBeVisible();
@@ -63,6 +72,14 @@ test.describe('Somnia core journeys', () => {
     await page.goto('/today');
     await page.getByRole('button', { name: 'Add a sleep or nap' }).first().click();
     await expect(page.getByRole('heading', { name: 'Add a sleep or nap' })).toBeVisible();
+    // Regression: the sheet dialog must be opaque, never transparent.
+    const dialogBg = await page.locator('dialog[open]').evaluate((el) => getComputedStyle(el).backgroundColor);
+    expect(dialogBg).not.toBe('rgba(0, 0, 0, 0)');
+    expect(dialogBg).not.toBe('transparent');
+    expect(
+      ['rgb(18, 18, 26)', 'oklch(0.185 0.016 285)'].includes(dialogBg),
+      `dialog background was ${dialogBg}`,
+    ).toBe(true);
     await page.getByRole('button', { name: 'Quality 4: Good' }).click();
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByText('Sleep saved on this device.')).toBeVisible();
@@ -79,6 +96,8 @@ test.describe('Somnia core journeys', () => {
     await expect(page).toHaveURL(/\/today$/, { timeout: 15_000 });
     await expect(page.getByText('Sam', { exact: false }).first()).toBeVisible();
     await expect(page.getByText("This week's focus")).toBeVisible();
+    await expect(page.getByText('More plans you can add')).toBeVisible();
+    await expect(page.getByText(/One focus at a time/)).toBeVisible();
 
     // Clock
     await page.goto('/rhythm');
@@ -99,6 +118,8 @@ test.describe('Somnia core journeys', () => {
     // Patterns
     await page.goto('/rhythm/patterns');
     await expect(page.getByRole('heading', { name: 'Unusual patterns' })).toBeVisible();
+    const showAll = page.getByRole('button', { name: 'Show all patterns' });
+    if (await showAll.count()) await showAll.click();
     await expect(page.getByText('Alcohol close to bedtime')).toBeVisible();
     await page.getByRole('button', { name: "That's true" }).first().click();
     await expect(page.getByText('Confirmed').first()).toBeVisible();

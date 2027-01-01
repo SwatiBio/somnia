@@ -4,7 +4,6 @@ import { CalendarPlus, Info, TriangleAlert } from 'lucide-react';
 import type { PlanOption, PlannerIntent, PlannerMode, PlannerResult } from '../../domain/planner';
 import { planSleep } from '../../domain/planner';
 import { formatClock, formatDateLabel, formatDuration, wrapClock } from '../../domain/time';
-import { CLINICAL_COPY } from '../../domain/catalog';
 import { buildOptionIcs } from '../../data/ics';
 import { downloadText } from '../../data/exportIos';
 import { useSomnia } from '../../hooks/useSomniaData';
@@ -263,70 +262,67 @@ export function Planner() {
             </Callout>
           ))}
 
-          {/* Alternates */}
-          {alternates.length > 0 && (
-            <div className="space-y-3">
-              {alternates.map((option) => {
-                const big = mode === 'wakeAt' ? option.lightsOutClockMin : option.wakeClockMin;
-                return (
-                  <Card key={option.id} className="reveal">
-                    <div className="flex flex-wrap items-baseline justify-between gap-2">
-                      <div>
-                        <p className="text-[17px] font-semibold text-ink">
-                          {option.title}
-                          <span className="ml-2 font-mono text-[22px] font-semibold">{formatClock(big, fmt)}</span>
-                        </p>
-                        <p className="mt-1 text-sm text-ink-muted">
-                          {optionDateLabel(option)} ·{' '}
-                          {mode === 'wakeAt'
-                            ? `Lights out ${formatClock(option.lightsOutClockMin, fmt)}`
-                            : `Lights out ${formatClock(option.lightsOutClockMin, fmt)}`}{' '}
-                          · {formatDuration(option.timeInBedMin)} in bed, about {formatDuration(option.asleepMin)} asleep
-                        </p>
-                      </div>
-                      <Badge tone={option.remHint === 'unlikely' ? 'neutral' : 'info'}>{option.remLabel}</Badge>
-                    </div>
-                    <p className="mt-2 text-sm text-ink-muted">{option.reason}</p>
-                    {option.note && <p className="mt-1 text-sm text-ink-muted">{option.note}</p>}
-                    <Button size="sm" variant="ghost" className="mt-2" onClick={() => addOptionToCalendar(option)}>
-                      <CalendarPlus size={16} aria-hidden="true" />
-                      Add to calendar
-                    </Button>
-                  </Card>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Daytime main-sleep disclosure */}
-          {result.daytimeMain && (
+          {/* Other options, hidden by default to keep the screen calm */}
+          {(alternates.length > 0 || result.daytimeMain) && (
             <Card>
               <details>
                 <summary className="cursor-pointer list-none text-[15px] font-semibold text-ink">
-                  Need a full night starting at {formatClock(parsed.clockMin, fmt)}?
+                  Show other options
                 </summary>
-                <p className="mt-2 text-sm text-warning">{result.daytimeMain.caveat}</p>
-                <ul className="mt-3 space-y-2">
-                  {result.daytimeMain.wakeOptions.map((option) => (
-                    <li key={option.id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-ink">
-                      <span className="font-mono text-[17px] font-semibold">{formatClock(option.wakeClockMin, fmt)}</span>
-                      <span className="text-ink-muted">
-                        {formatDateLabel(new Date(option.wake), tz, now)} · {option.cycles} cycles ·{' '}
-                        {formatDuration(option.timeInBedMin)} in bed, about {formatDuration(option.asleepMin)} asleep
-                      </span>
-                    </li>
+                {alternates.length > 0 && (
+                  <ul className="mt-3 space-y-3">
+                    {alternates.map((option) => {
+                      const big = mode === 'wakeAt' ? option.lightsOutClockMin : option.wakeClockMin;
+                      return (
+                        <li key={option.id} className="border-t border-line pt-3 first:border-t-0 first:pt-0">
+                          <div className="flex flex-wrap items-baseline justify-between gap-2">
+                            <p className="text-[15px] font-semibold text-ink">
+                              {option.title}
+                              <span className="ml-2 font-mono text-[20px] font-semibold">{formatClock(big, fmt)}</span>
+                            </p>
+                            <Badge tone={option.remHint === 'unlikely' ? 'neutral' : 'info'}>{option.remLabel}</Badge>
+                          </div>
+                          <p className="mt-1 text-sm text-ink-muted">
+                            {optionDateLabel(option)} · Lights out {formatClock(option.lightsOutClockMin, fmt)} ·{' '}
+                            {formatDuration(option.timeInBedMin)} in bed
+                          </p>
+                          <p className="mt-1 text-sm text-ink-muted">{option.reason}</p>
+                          <Button size="sm" variant="ghost" className="mt-1" onClick={() => addOptionToCalendar(option)}>
+                            <CalendarPlus size={16} aria-hidden="true" />
+                            Add to calendar
+                          </Button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                {result.daytimeMain && (
+                  <div className="mt-3 border-t border-line pt-3">
+                    <p className="text-[15px] font-semibold text-ink">
+                      Need a full night starting at {formatClock(parsed.clockMin, fmt)}?
+                    </p>
+                    <p className="mt-1.5 text-sm text-warning">{result.daytimeMain.caveat}</p>
+                    <ul className="mt-2 space-y-1.5">
+                      {result.daytimeMain.wakeOptions.map((option) => (
+                        <li key={option.id} className="flex flex-wrap items-baseline gap-x-2 text-sm text-ink">
+                          <span className="font-mono text-[16px] font-semibold">{formatClock(option.wakeClockMin, fmt)}</span>
+                          <span className="text-ink-muted">
+                            {formatDateLabel(new Date(option.wake), tz, now)} · {option.cycles} cycles ·{' '}
+                            {formatDuration(option.timeInBedMin)} in bed
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                <ul className="mt-3 space-y-1 border-t border-line pt-3 text-sm text-ink-muted">
+                  {result.notes.map((note) => (
+                    <li key={note}>· {note}</li>
                   ))}
                 </ul>
               </details>
             </Card>
           )}
-
-          {/* Notes */}
-          <ul className="space-y-1 text-sm text-ink-muted">
-            {result.notes.map((note) => (
-              <li key={note}>· {note}</li>
-            ))}
-          </ul>
         </div>
       )}
 
@@ -354,9 +350,6 @@ export function Planner() {
         </details>
       </Card>
 
-      <p className="border-t border-line pt-4 text-xs text-ink-muted">
-        {CLINICAL_COPY.disclaimerShort} {CLINICAL_COPY.disclaimerFollow}
-      </p>
     </div>
   );
 }

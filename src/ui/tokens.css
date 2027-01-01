@@ -1,40 +1,41 @@
-/* Somnia design tokens: "Signal" palette. Dark only: near-black neutral, warm ivory ink,
-   vermilion primary, ice-blue data. No green-wellness palette, no serif. */
+/* Somnia design tokens: "Signal" palette, lavender on black. Dark only.
+   Primary is lavender; data uses purple shades (lavender, periwinkle, orchid, rose).
+   Semantic success/warning stay slightly off-family only for status clarity. */
 :root {
-  --bg: oklch(0.135 0.006 265); /* #07080b */
-  --surface: oklch(0.185 0.007 265); /* #111316 */
-  --surface-2: oklch(0.235 0.008 265); /* #1c1e22 */
-  --ink: oklch(0.955 0.008 85); /* #f3f0ea warm ivory */
-  --ink-muted: oklch(0.80 0.012 265); /* #babec6 (6.45:1 on surface) */
-  --line: oklch(0.30 0.012 265); /* #2b2e34 */
+  --bg: oklch(0.135 0.012 285); /* #08080d */
+  --surface: oklch(0.185 0.016 285); /* #12121a */
+  --surface-2: oklch(0.235 0.02 285); /* #1d1d27 */
+  --ink: oklch(0.955 0.01 300); /* #f1eff6 pale lavender-ivory (12.18:1 on bg) */
+  --ink-muted: oklch(0.80 0.02 290); /* #bdbcca (6.49:1 on surface) */
+  --line: oklch(0.30 0.022 285); /* #2c2c39 */
 
-  --primary: oklch(0.72 0.19 38); /* #ff7041 vermilion signal */
-  --primary-hover: oklch(0.77 0.17 40); /* #ff895a */
-  --primary-pressed: oklch(0.66 0.18 36); /* #eb603a */
-  --on-primary: oklch(0.15 0.02 38); /* #120806 (6.62:1 on primary) */
-  --primary-text: oklch(0.82 0.14 48); /* #ffa770 links on dark (9.32:1 on bg) */
+  --primary: oklch(0.78 0.13 295); /* #bda6ff lavender signal */
+  --primary-hover: oklch(0.83 0.12 295); /* #cdb8ff */
+  --primary-pressed: oklch(0.72 0.14 295); /* #ab91f2 */
+  --on-primary: oklch(0.16 0.03 295); /* #0e0a19 (7.60:1 on primary) */
+  --primary-text: oklch(0.85 0.10 298); /* #d5c0ff links on dark (10.32:1 on bg) */
 
-  --accent: oklch(0.80 0.085 235); /* #86c7ed ice blue */
-  --on-accent: oklch(0.17 0.02 250); /* #091018 (7.22:1 on accent) */
+  --accent: oklch(0.84 0.08 295); /* #cec1fa pale lavender */
+  --on-accent: oklch(0.17 0.02 295); /* #100e17 (7.70:1 on accent) */
 
-  --success: oklch(0.82 0.13 155); /* #79dd9f */
-  --success-soft: oklch(0.24 0.04 155); /* #0e2517 (4.76:1) */
-  --danger: oklch(0.80 0.15 22); /* #ff9492 */
-  --danger-soft: oklch(0.215 0.045 22); /* #2b1010 (5.31:1) */
-  --info: oklch(0.80 0.085 235); /* #86c7ed */
-  --info-soft: oklch(0.22 0.035 250); /* #0d1c2a (5.23:1) */
-  --warning: oklch(0.85 0.13 85); /* #f5c761 */
-  --warning-soft: oklch(0.24 0.04 85); /* #281e06 (4.99:1) */
+  --success: oklch(0.82 0.10 165); /* #82d9b4 */
+  --success-soft: oklch(0.23 0.035 165); /* #0b2219 (5.07:1) */
+  --danger: oklch(0.80 0.14 5); /* #ff95b2 rose */
+  --danger-soft: oklch(0.22 0.045 5); /* #2c1118 (5.23:1) */
+  --info: oklch(0.84 0.08 295); /* #cec1fa */
+  --info-soft: oklch(0.22 0.035 290); /* #1a182a (5.55:1) */
+  --warning: oklch(0.85 0.11 80); /* #f4c677 */
+  --warning-soft: oklch(0.24 0.04 80); /* #291d07 (5.03:1) */
 
-  --chart-sleep: oklch(0.80 0.085 235); /* ice blue */
-  --chart-nap: oklch(0.78 0.10 300); /* lilac */
-  --chart-rem: oklch(0.72 0.19 38); /* vermilion */
-  --chart-alert: oklch(0.80 0.15 22); /* coral red */
-  --chart-neutral: oklch(0.80 0.012 265);
+  --chart-sleep: oklch(0.78 0.13 295); /* lavender */
+  --chart-nap: oklch(0.76 0.10 265); /* periwinkle */
+  --chart-rem: oklch(0.77 0.13 325); /* orchid */
+  --chart-alert: oklch(0.80 0.14 5); /* rose */
+  --chart-neutral: oklch(0.80 0.02 290);
 
-  --companion-body: oklch(0.84 0.025 250); /* #bfccdb pale slate cloud */
-  --companion-face: oklch(0.18 0.012 265); /* #0f1217 */
-  --focus-ring: oklch(0.80 0.085 235); /* ice blue ring, distinct from primary */
+  --companion-body: oklch(0.86 0.04 295); /* #d2cce9 pale lavender cloud */
+  --companion-face: oklch(0.17 0.025 295); /* #100d19 (8.04:1 on body) */
+  --focus-ring: oklch(0.85 0.10 298); /* lavender ring, distinct from primary fill */
 
   /* Tight geometry: small radii, hairlines, no soft blobs. */
   --radius-sm: 4px;
@@ -61,6 +62,9 @@
 html {
   background: var(--bg);
   color-scheme: dark;
+  /* Keep focused or scrolled-to controls clear of the fixed mobile tab bar. */
+  scroll-padding-bottom: calc(84px + env(safe-area-inset-bottom));
+  scroll-padding-top: 16px;
 }
 
 body {
@@ -182,17 +186,31 @@ main h1:focus-visible {
   }
 }
 
+/* NOTE: unlayered element rules override Tailwind's layered utilities. Keep only the opaque
+   background and colour here; sizing, radius, and border come from Sheet.tsx's utility classes. */
 dialog {
   padding: 0;
-  border: none;
-  background: transparent;
+  background: var(--surface);
   color: var(--ink);
-  max-width: 100vw;
-  max-height: 100dvh;
 }
 
 dialog::backdrop {
   background: rgb(0 0 0 / 0.68);
+}
+
+dialog[open] {
+  animation: sheet-in 250ms var(--ease-out) both;
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 input[type='time']::-webkit-calendar-picker-indicator {
@@ -211,7 +229,8 @@ input[type='time']::-webkit-calendar-picker-indicator {
   .companion-float,
   .companion-blink,
   .skeleton,
-  .reveal {
+  .reveal,
+  dialog[open] {
     animation: none !important;
   }
 }

@@ -1,12 +1,11 @@
 import { useEffect, useRef } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { Check, CircleDot, Clock3, House, ListChecks, UserRound } from 'lucide-react';
+import { Check, CircleDot, Clock3, House, UserRound } from 'lucide-react';
 import { cx } from '../ui/components/ui';
 import { CloudCompanion } from '../ui/companion/CloudCompanion';
 
 const NAV = [
   { to: '/today', label: 'Today', icon: House },
-  { to: '/plan', label: 'Plan', icon: ListChecks },
   { to: '/planner', label: 'Planner', icon: Clock3 },
   { to: '/rhythm', label: 'Rhythm', icon: CircleDot },
   { to: '/you', label: 'You', icon: UserRound },
@@ -95,7 +94,7 @@ export function AppShell() {
         aria-label="Main"
         className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
       >
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-4">
           {NAV.map((item) => {
             const Icon = item.icon;
             return (

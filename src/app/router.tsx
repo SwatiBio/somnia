@@ -75,6 +75,14 @@ export function AppRouter() {
                 }
               />
               <Route
+                path="progress"
+                element={
+                  <Lazy>
+                    <Consistency />
+                  </Lazy>
+                }
+              />
+              <Route
                 path="consistency"
                 element={
                   <Lazy>

@@ -148,6 +148,9 @@ export function Consistency() {
           </p>
           <p className="mt-1 text-sm text-ink-muted">Halfway between falling asleep and waking.</p>
         </div>
+        <details className="rounded-lg border border-line bg-surface p-4 sm:col-span-2">
+          <summary className="cursor-pointer list-none text-sm font-semibold text-ink">More stats</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <div className="rounded-lg border border-line bg-surface p-4">
           <p className="text-sm text-ink-muted">Social jetlag</p>
           <p className="mt-1 font-mono text-2xl font-semibold text-ink">
@@ -178,6 +181,8 @@ export function Consistency() {
           <p className="mt-1 font-mono text-2xl font-semibold text-ink">{summary.streak.anchor} nights</p>
           <p className="mt-1 text-sm text-ink-muted">Woke within 30 minutes of your anchor.</p>
         </div>
+          </div>
+        </details>
       </div>
 
       <Card>

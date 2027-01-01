@@ -257,14 +257,14 @@ describe('auto-measured experiments and progress', () => {
 });
 
 describe('buildRemPlan', () => {
-  it('caps active experiments at 2 and returns a library and next focus', () => {
+  it('keeps one active focus and returns a library and next focus', () => {
     const exps: Experiment[] = [
       mkExperiment({ id: 'e1', key: 'anchor_wake', status: 'active', startDate: '2026-06-14', endDate: '2026-06-20' }),
       mkExperiment({ id: 'e2', key: 'morning_light', status: 'active', startDate: '2026-06-15', endDate: '2026-06-21' }),
       mkExperiment({ id: 'e3', key: 'wind_down_30', status: 'active', startDate: '2026-06-15', endDate: '2026-06-21' }),
     ];
     const plan = buildRemPlan(baseInput({ experiments: exps }));
-    expect(plan.active).toHaveLength(2);
+    expect(plan.active).toHaveLength(1);
     expect(plan.active[0].key).toBe('anchor_wake');
     expect(plan.library).toHaveLength(9);
     expect(plan.nextFocus).not.toBeNull();

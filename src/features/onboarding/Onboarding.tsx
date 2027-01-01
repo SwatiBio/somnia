@@ -5,7 +5,6 @@ import type { ClinicalFlag, OnboardingAnswers, Profile } from '../../domain/type
 import {
   AGE_BANDS,
   CLINICAL_COPY,
-  GOAL_OPTIONS,
   HABIT_OPTIONS,
   LATENCY_OPTIONS,
   SLEEP_NEED_OPTIONS,
@@ -273,13 +272,6 @@ export function Onboarding() {
     });
   };
 
-  const toggleGoal = (value: (typeof GOAL_OPTIONS)[number]['value']) => {
-    setDraft((d) => ({
-      ...d,
-      goals: d.goals.includes(value) ? d.goals.filter((g) => g !== value) : [...d.goals, value],
-    }));
-  };
-
   return (
     <div className="min-h-dvh bg-bg text-ink">
       <div className="mx-auto flex min-h-dvh w-full max-w-[480px] flex-col px-4 pb-4 pt-5 sm:px-5">
@@ -419,15 +411,6 @@ export function Onboarding() {
                           onClick={() => set('sleepNeedHours', hours)}
                         >
                           {hours} hours
-                        </Chip>
-                      ))}
-                    </div>
-                  </Field>
-                  <Field label="What do you want from Somnia? (optional)">
-                    <div className="flex flex-wrap gap-2">
-                      {GOAL_OPTIONS.map((g) => (
-                        <Chip key={g.value} selected={draft.goals.includes(g.value)} onClick={() => toggleGoal(g.value)}>
-                          {g.label}
                         </Chip>
                       ))}
                     </div>
@@ -637,7 +620,7 @@ export function Onboarding() {
           </Button>
           {draft.step === 1 && (
             <p className="mt-2 text-center text-xs text-ink-muted">
-              18+ · {CLINICAL_COPY.disclaimerShort}
+              18+ · Everything stays on this device.
             </p>
           )}
         </div>

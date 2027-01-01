@@ -8,9 +8,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'public', 'icons');
 mkdirSync(outDir, { recursive: true });
 
-const BG = [7, 8, 11, 255];
-const CLOUD = [191, 204, 219, 255];
-const FACE = [15, 18, 23, 255];
+const BG = [8, 8, 13, 255];
+const CLOUD = [210, 204, 233, 255];
+const FACE = [16, 13, 25, 255];
 const TRANSPARENT = [0, 0, 0, 0];
 
 const crcTable = (() => {

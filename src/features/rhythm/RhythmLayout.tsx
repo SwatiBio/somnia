@@ -3,7 +3,7 @@ import { cx } from '../../ui/components/ui';
 
 const TABS = [
   { to: '/rhythm', label: 'Clock', end: true },
-  { to: '/rhythm/consistency', label: 'Consistency', end: false },
+  { to: '/rhythm/progress', label: 'Progress', end: false },
   { to: '/rhythm/patterns', label: 'Patterns', end: false },
   { to: '/rhythm/reports', label: 'Reports', end: false },
 ];

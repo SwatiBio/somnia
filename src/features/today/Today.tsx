@@ -1,14 +1,6 @@
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import {
-  AlertTriangle,
-  Check,
-  ChevronRight,
-  CloudDownload,
-  Moon,
-  Plus,
-  Sun,
-} from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { AlertTriangle, Check, ChevronRight, CloudDownload, Moon, Plus } from 'lucide-react';
 import type { SleepLog } from '../../domain/types';
 import {
   addLocalDays,
@@ -19,7 +11,7 @@ import {
   localDateOf,
   wrapClock,
 } from '../../domain/time';
-import { summarizeRegularity, isNightOnWindow, sriBandLabel } from '../../domain/regularity';
+import { summarizeRegularity, isNightOnWindow } from '../../domain/regularity';
 import { detectPatterns } from '../../domain/patterns';
 import { buildRemPlan, isAutoMeasured } from '../../domain/remPlan';
 import { companionPresence } from '../../domain/companion';
@@ -29,10 +21,11 @@ import { useNow } from '../../hooks/useNow';
 import {
   createSleepLog,
   setOpenSession,
+  startExperiment,
   toggleCheckin,
   updateProfile,
 } from '../../data/actions';
-import { Card, Button, Callout, Badge, EmptyState, SectionTitle, cx } from '../../ui/components/ui';
+import { Card, Button, Callout, Badge, SectionTitle, cx } from '../../ui/components/ui';
 import { useToast } from '../../ui/components/Toast';
 import { CloudCompanion } from '../../ui/companion/CloudCompanion';
 import { SleepLogSheet } from '../shared/SleepLogSheet';
@@ -50,7 +43,6 @@ export function Today() {
   const { loading, profile, logs, events, experiments, checkins, feedback, reports, meta, store } = useSomnia();
   const now = useNow(60_000);
   const { showToast } = useToast();
-  const navigate = useNavigate();
 
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetExisting, setSheetExisting] = useState<SleepLog | null>(null);
@@ -72,7 +64,6 @@ export function Today() {
       .filter((l) => l.kind === 'night' && l.localDate === today)
       .sort((a, b) => a.sleepStart.localeCompare(b.sleepStart))
       .pop();
-    const todayAnyLog = active.some((l) => l.localDate === today);
     const latestReport = reports.slice().sort((a, b) => b.weekStart.localeCompare(a.weekStart))[0] ?? null;
     const unreadReport = Boolean(latestReport && meta.lastReadReportWeek !== latestReport.weekStart);
     const todayLogState: 'none' | 'open' | 'complete' = meta.openSession
@@ -93,14 +84,14 @@ export function Today() {
       unreadReport,
       reportHeadline: latestReport?.payload.companion.headline ?? null,
     });
-    return { active, summary, plan, patterns, todayNight, todayAnyLog, latestReport, unreadReport, companion };
+    return { active, summary, plan, patterns, todayNight, latestReport, unreadReport, companion };
   }, [profile, logs, events, experiments, checkins, feedback, reports, meta.openSession, meta.lastReadReportWeek, now, today]);
 
   if (loading || !profile || !model) {
     return <div className="text-ink-muted">Loading your day…</div>;
   }
 
-  const { active, summary, plan, patterns, todayNight, todayAnyLog, latestReport, unreadReport, companion } = model;
+  const { active, plan, latestReport, unreadReport, companion } = model;
   const fmt = (m: number) => formatClock(m, profile.timeFormat);
   const flagPending = profile.flags.length > 0 && !profile.flagsAcknowledgedAt;
 
@@ -126,8 +117,6 @@ export function Today() {
     (!meta.lastBackupAt || now.getTime() - new Date(meta.lastBackupAt).getTime() >= 7 * 86_400_000) &&
     (!meta.lastBackupAt || active.some((l) => l.updatedAt > meta.lastBackupAt!)) &&
     !(meta.backupReminderSnoozedUntil && today <= meta.backupReminderSnoozedUntil);
-
-  const focus = plan.active[0] ?? null;
 
   async function handleGoToSleep() {
     await setOpenSession({ startedAt: now.toISOString(), timezone: tz }, store);
@@ -179,344 +168,300 @@ export function Today() {
     if (ok) showToast({ message: 'Backup downloaded.' });
   }
 
+  async function handleAddExperiment(key: import('../../domain/types').ExperimentKey) {
+    if (plan.active.length >= 1) {
+      showToast({ message: 'Finish or remove your current focus first.' });
+      return;
+    }
+    await startExperiment(key, now, tz, store);
+    showToast({ message: 'Added to this week’s plan.' });
+  }
+
+  const longDate = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz,
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+  }).format(now);
+
+  const focus = plan.active[0] ?? null;
+  const topSuggestion = !focus ? (plan.nextFocus ?? null) : null;
+  const ideas = (focus ? plan.suggestions : plan.suggestions.filter((d) => d.key !== topSuggestion?.key)).slice(0, 2);
+  const firstName = profile.displayName?.trim();
+
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1.35fr)_minmax(300px,0.8fr)] lg:gap-6">
-      {/* Left column */}
-      <div className="space-y-5">
-        <div>
-          <p className="text-base text-ink-muted">{greeting(nowClock)}</p>
-          <h1 className="font-display text-[26px] leading-tight text-ink lg:text-[32px]">
-            {profile.displayName?.trim() ? `${greeting(nowClock)}, ${profile.displayName.trim()}` : greeting(nowClock)}
-          </h1>
+    <div className="mx-auto max-w-[980px] space-y-5">
+      <header>
+        <p className="text-sm text-ink-muted">{longDate}</p>
+        <h1 className="font-display text-[26px] leading-tight text-ink lg:text-[32px]">
+          {firstName ? `${greeting(nowClock)}, ${firstName}` : greeting(nowClock)}
+        </h1>
+      </header>
+
+      {flagPending && (
+        <Callout
+          tone="warning"
+          title={CLINICAL_COPY.flagTitle}
+          icon={<AlertTriangle size={18} aria-hidden="true" />}
+          actions={
+            <Button variant="secondary" size="sm" onClick={handleAckFlags}>
+              {CLINICAL_COPY.flagAck}
+            </Button>
+          }
+        >
+          <p className="text-sm">{CLINICAL_COPY.flagBody}</p>
+        </Callout>
+      )}
+
+      {backupDue && (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-lg border border-line bg-surface px-4 py-3">
+          <CloudDownload size={18} aria-hidden="true" className="shrink-0 text-ink-muted" />
+          <p className="min-w-0 flex-1 text-sm text-ink">
+            <span className="font-semibold">Back up your data to a file.</span>{' '}
+            <span className="text-ink-muted">Everything stays on this device.</span>
+          </p>
+          <div className="flex gap-2">
+            <Button size="sm" variant="secondary" onClick={handleExportBackup}>
+              Export backup
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => void store.setMeta('backupReminderSnoozedUntil', addLocalDays(today, 3))}
+            >
+              Later
+            </Button>
+          </div>
         </div>
+      )}
 
-        {flagPending && (
-          <Callout
-            tone="warning"
-            title={CLINICAL_COPY.flagTitle}
-            icon={<AlertTriangle size={18} aria-hidden="true" />}
-            actions={
-              <Button variant="secondary" size="sm" onClick={handleAckFlags}>
-                {CLINICAL_COPY.flagAck}
-              </Button>
-            }
-          >
-            <p className="text-sm">{CLINICAL_COPY.flagBody}</p>
-          </Callout>
-        )}
+      {unreadReport && latestReport && (
+        <Link
+          to={`/rhythm/reports/${latestReport.weekStart}`}
+          className="flex min-h-12 items-center justify-between gap-3 rounded-lg border border-primary/40 bg-surface px-4 py-2.5 transition-colors duration-150 hover:bg-surface-2"
+        >
+          <span className="min-w-0 text-sm text-ink">
+            <span className="font-semibold">Weekly report ready:</span>{' '}
+            <span className="text-ink-muted">{latestReport.payload.companion.headline}</span>
+          </span>
+          <ChevronRight size={18} aria-hidden="true" className="shrink-0 text-primary-text" />
+        </Link>
+      )}
 
-        {/* Companion hero */}
-        <Card className="flex items-center gap-4 sm:gap-5">
-          <div className="shrink-0">
-            <CloudCompanion state={companion.state} size={96} />
-          </div>
-          <div className="min-w-0">
-            <p className="text-[17px] font-medium leading-snug text-ink">{companion.line}</p>
-            <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
-              <Check size={14} aria-hidden="true" className="text-primary-text" />
-              Saved on this device
-            </p>
-          </div>
-        </Card>
-
-        {/* Tonight card */}
-        <Card>
-          <div className="flex items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-medium text-ink-muted">
-                {windowOpen ? 'Your window is open' : windowClosed ? 'Window closed' : 'Tonight'}
-              </p>
-              <p className="mt-1 text-2xl font-semibold tabular text-ink">Wake {fmt(profile.wakeAnchorMin)}</p>
+      <div className="mx-auto max-w-[720px] space-y-5">
+        {/* Left column: right now */}
+        <div className="space-y-5">
+          <Card className="flex items-center gap-4">
+            <div className="shrink-0">
+              <CloudCompanion state={companion.state} size={80} />
             </div>
-            <Moon size={22} aria-hidden="true" className={cx('shrink-0', windowOpen ? 'text-primary-text' : 'text-ink-muted')} />
-          </div>
-          <div className="mt-3 space-y-1.5 text-[15px]">
-            <p className="text-ink">
+            <div className="min-w-0">
+              <p className="text-[17px] font-medium leading-snug text-ink">{companion.line}</p>
+              <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                <Check size={14} aria-hidden="true" className="text-primary-text" />
+                Saved on this device
+              </p>
+            </div>
+          </Card>
+
+          <Card>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-ink-muted">
+                  {windowOpen ? 'Your window is open' : windowClosed ? 'Window closed' : 'Tonight'}
+                </p>
+                <p className="mt-1 font-mono text-[28px] font-semibold leading-tight text-ink">
+                  Wake {fmt(profile.wakeAnchorMin)}
+                </p>
+              </div>
+              <Moon size={22} aria-hidden="true" className={cx('mt-1 shrink-0', windowOpen ? 'text-primary-text' : 'text-ink-muted')} />
+            </div>
+            <p className="mt-2 text-[15px] text-ink">
               Lights out {fmt(profile.targetBedtimeMin)} to {fmt(wrapClock(profile.targetBedtimeMin + 30))}
             </p>
-            <p className="text-sm text-ink-muted">
-              {formatDuration(profile.sleepLatencyMin + profile.preferredCycles * 90)} in bed, about{' '}
-              {formatDuration(profile.preferredCycles * 90)} asleep. Your 7 to 9 hour range.
+            <p className="mt-0.5 text-sm text-ink-muted">
+              About {formatDuration(profile.preferredCycles * 90)} asleep. Your 7 to 9 hour range.
             </p>
-          </div>
 
-          {windowOpen && (
-            <p className="mt-2 text-sm font-medium text-primary-text">
-              Your window is open. Lights out when you're ready.
-            </p>
-          )}
-          {windowClosed && (
-            <p className="mt-2 text-sm text-ink-muted">Rest now if you can. Your wake anchor is {fmt(profile.wakeAnchorMin)}.</p>
-          )}
-
-          {openStale && openSession ? (
-            <Callout tone="info" className="mt-4" title="You have an unfinished sleep log">
-              <p className="text-sm">
-                You started a sleep log {Math.max(1, Math.round((now.getTime() - new Date(openSession.startedAt).getTime()) / 86_400_000))} day(s) ago.
-                Finish or discard it.
+            {windowOpen && (
+              <p className="mt-2 text-sm font-medium text-primary-text">
+                Your window is open. Lights out when you're ready.
               </p>
-              <div className="mt-3 flex flex-wrap gap-2">
-                <Button
-                  size="sm"
-                  onClick={() => {
-                    setSheetExisting(null);
-                    setSheetInitial({ sleepStart: new Date(openSession.startedAt), wakeTime: now });
-                    setSheetOpen(true);
-                  }}
-                >
-                  Finish log
-                </Button>
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={() => {
-                    void setOpenSession(null, store);
-                  }}
-                >
-                  Discard
-                </Button>
-              </div>
-            </Callout>
-          ) : (
-            <div className="mt-4 flex flex-wrap items-center gap-2">
-              {openSession ? (
-                <>
-                  <Button loading={busy} onClick={handleWakeUp}>
-                    I'm awake
-                  </Button>
+            )}
+            {windowClosed && (
+              <p className="mt-2 text-sm text-ink-muted">Rest now if you can. Your wake anchor is {fmt(profile.wakeAnchorMin)}.</p>
+            )}
+
+            {openStale && openSession ? (
+              <Callout tone="info" className="mt-4" title="You have an unfinished sleep log">
+                <p className="text-sm">
+                  You started a sleep log {Math.max(1, Math.round((now.getTime() - new Date(openSession.startedAt).getTime()) / 86_400_000))} day(s) ago.
+                  Finish or discard it.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
                   <Button
-                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setSheetExisting(null);
                       setSheetInitial({ sleepStart: new Date(openSession.startedAt), wakeTime: now });
                       setSheetOpen(true);
                     }}
                   >
-                    Edit start time
-                  </Button>
-                </>
-              ) : (
-                <Button onClick={handleGoToSleep}>
-                  Going to sleep now
-                </Button>
-              )}
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => {
-                  setSheetExisting(null);
-                  setSheetInitial(undefined);
-                  setSheetOpen(true);
-                }}
-              >
-                <Plus size={16} aria-hidden="true" />
-                Add a sleep or nap
-              </Button>
-            </div>
-          )}
-        </Card>
-
-        {/* Weekly report ready */}
-        {unreadReport && latestReport && (
-          <Card className="border-primary/40">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-medium text-ink-muted">Weekly report ready</p>
-                <p className="mt-1 text-[17px] font-semibold text-ink">{latestReport.payload.companion.headline}</p>
-                <p className="mt-1 text-sm text-ink-muted">{latestReport.payload.companion.body}</p>
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => navigate(`/rhythm/reports/${latestReport.weekStart}`)}>
-                Read
-              </Button>
-            </div>
-          </Card>
-        )}
-      </div>
-
-      {/* Right column */}
-      <div className="space-y-5">
-        {backupDue && (
-          <Card className="border-line">
-            <div className="flex items-start gap-3">
-              <CloudDownload size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-muted" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-ink">Back up your data to a file.</p>
-                <p className="mt-0.5 text-sm text-ink-muted">Everything stays on this device.</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  <Button size="sm" variant="secondary" onClick={handleExportBackup}>
-                    Export backup
+                    Finish log
                   </Button>
                   <Button
                     size="sm"
-                    variant="ghost"
-                    onClick={() => void store.setMeta('backupReminderSnoozedUntil', addLocalDays(today, 3))}
+                    variant="secondary"
+                    onClick={() => {
+                      void setOpenSession(null, store);
+                    }}
                   >
-                    Later
+                    Discard
                   </Button>
                 </div>
-              </div>
-            </div>
-          </Card>
-        )}
-
-        {/* Consistency mini */}
-        <Card>
-          <SectionTitle title="Consistency" />
-          {summary.regularityScore != null ? (
-            <div className="space-y-2">
-              <div className="flex items-baseline gap-2">
-                <span className="text-2xl font-semibold tabular text-ink">{summary.regularityScore}</span>
-                <span className="text-sm text-ink-muted">/ 100</span>
-                <Badge tone={summary.band === 'strong' || summary.band === 'steady' ? 'success' : 'warning'}>
-                  {sriBandLabel(summary.band)}
-                </Badge>
-              </div>
-              <p className="text-sm text-ink-muted">
-                {summary.regularityScore >= 70
-                  ? "You're asleep and awake at about the same times each day."
-                  : 'Your timing is still settling. Regular wake times help most.'}
-              </p>
-              {summary.wakeSdMin != null && (
-                <p className="text-sm text-ink-muted">Wake times vary by {Math.round(summary.wakeSdMin)} min.</p>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-2">
-              <p className="text-sm text-ink-muted">Log 3 nights to see your regularity.</p>
-              <div className="flex gap-1.5" aria-hidden="true">
-                {[0, 1, 2].map((i) => (
-                  <span
-                    key={i}
-                    className={cx('size-2.5 rounded-full', i < Math.min(3, summary.nightsLogged) ? 'bg-primary' : 'bg-surface-2')}
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-          <Link to="/rhythm/consistency" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-            See your consistency <ChevronRight size={16} aria-hidden="true" />
-          </Link>
-        </Card>
-
-        {/* This week's focus */}
-        <Card>
-          <SectionTitle title="This week's focus" />
-          {focus ? (
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[17px] font-semibold text-ink">{focus.definition.title}</p>
-                <Badge>Grade {focus.definition.grade}</Badge>
-              </div>
-              <p className="mt-1 text-sm text-ink-muted">{focus.definition.how(profile)}</p>
-              <div className="mt-3 flex gap-1.5" role="progressbar" aria-valuemin={0} aria-valuemax={focus.progress.targetDays} aria-valuenow={focus.progress.completedDays} aria-label="Days completed this week">
-                {Array.from({ length: focus.progress.targetDays }, (_, i) => (
-                  <span
-                    key={i}
-                    className={cx('h-2 flex-1 rounded-full', i < focus.progress.completedDays ? 'bg-primary' : 'bg-surface-2')}
-                  />
-                ))}
-              </div>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                {isAutoMeasured(focus.key) ? (
-                  <p className="text-sm text-ink-muted">
-                    {focus.progress.todayDone ? 'On track today from your logs.' : 'Tracked from your logs. Check the full plan.'}
-                  </p>
-                ) : (
+              </Callout>
+            ) : (
+              <div className="mt-4 flex flex-wrap items-center gap-2">
+                {openSession ? (
                   <>
+                    <Button full loading={busy} onClick={handleWakeUp} className="sm:w-auto">
+                      I'm awake
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      onClick={() => {
+                        setSheetExisting(null);
+                        setSheetInitial({ sleepStart: new Date(openSession.startedAt), wakeTime: now });
+                        setSheetOpen(true);
+                      }}
+                    >
+                      Edit start time
+                    </Button>
+                  </>
+                ) : (
+                  <Button full onClick={handleGoToSleep} className="sm:w-auto">
+                    Going to sleep now
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    setSheetExisting(null);
+                    setSheetInitial(undefined);
+                    setSheetOpen(true);
+                  }}
+                >
+                  <Plus size={16} aria-hidden="true" />
+                  Add a sleep or nap
+                </Button>
+              </div>
+            )}
+          </Card>
+        </div>
+
+        {/* Right column: one focus, plus ideas */}
+        <div className="space-y-5">
+          <Card>
+            <SectionTitle title="This week's focus" />
+            {focus ? (
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[17px] font-semibold text-ink">{focus.definition.title}</p>
+                  <Badge>Grade {focus.definition.grade}</Badge>
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">{focus.definition.how(profile)}</p>
+                <div
+                  className="mt-3 flex gap-1.5"
+                  role="progressbar"
+                  aria-valuemin={0}
+                  aria-valuemax={focus.progress.targetDays}
+                  aria-valuenow={focus.progress.completedDays}
+                  aria-label="Days completed this week"
+                >
+                  {Array.from({ length: focus.progress.targetDays }, (_, i) => (
+                    <span
+                      key={i}
+                      className={cx('h-2 flex-1 rounded-full', i < focus.progress.completedDays ? 'bg-primary' : 'bg-surface-2')}
+                    />
+                  ))}
+                </div>
+                <p className="mt-1.5 text-sm text-ink-muted">{focus.progress.completedDays} of {focus.progress.targetDays} days</p>
+                <div className="mt-3 flex flex-wrap items-center gap-2">
+                  {isAutoMeasured(focus.key) ? (
+                    <p className="text-sm text-ink-muted">
+                      {focus.progress.todayDone ? 'On track today from your logs.' : 'Tracked automatically from your logs.'}
+                    </p>
+                  ) : (
                     <Button
                       size="sm"
                       variant={focus.progress.todayDone ? 'secondary' : 'primary'}
                       onClick={() => handleCheckin(focus.id, !focus.progress.todayDone)}
                     >
-                      {focus.progress.todayDone ? (
-                        <>
-                          <Check size={16} aria-hidden="true" /> Done today
-                        </>
-                      ) : (
-                        'Done today'
-                      )}
+                      {focus.progress.todayDone && <Check size={16} aria-hidden="true" />}
+                      Done today
                     </Button>
-                    {!focus.progress.todayDone && (
-                      <span className="text-sm text-ink-muted">Not today is fine too.</span>
-                    )}
-                  </>
-                )}
-              </div>
-              <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                Open your plan <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : plan.nextFocus ? (
-            <div>
-              <p className="text-[17px] font-semibold text-ink">{plan.nextFocus.title}</p>
-              <p className="mt-1 text-sm text-ink-muted">{plan.nextFocus.why}</p>
-              <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                See your plan <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : (
-            <p className="text-sm text-ink-muted">Your plan is ready.</p>
-          )}
-        </Card>
-
-        {/* Insight card */}
-        <Card>
-          <SectionTitle title="One thing to know" />
-          {patterns[0] && !patterns[0].confirmed ? (
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-[17px] font-semibold text-ink">{patterns[0].title}</p>
-                <Badge tone={patterns[0].severity === 'flag' ? 'danger' : patterns[0].severity === 'notice' ? 'warning' : 'info'}>
-                  {patterns[0].severity === 'flag' ? 'Notice' : patterns[0].severity === 'notice' ? 'Heads up' : 'Info'}
-                </Badge>
-              </div>
-              <p className="mt-1 text-sm text-ink-muted">{patterns[0].evidence}</p>
-              <p className="mt-1.5 text-sm text-ink">{patterns[0].suggestion}</p>
-              <Link to="/rhythm/patterns" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                See patterns <ChevronRight size={16} aria-hidden="true" />
-              </Link>
-            </div>
-          ) : !todayAnyLog ? (
-            <div className="flex items-start gap-3">
-              <Sun size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-muted" />
-              <div>
-                <p className="text-sm text-ink">
-                  {hasLogs
-                    ? 'Nothing logged yet today. When you wake up, tap I\'m awake and your rhythm keeps taking shape.'
-                    : 'Nothing logged yet. When you wake up, tap I\'m awake and your rhythm starts taking shape.'}
-                </p>
-                <Link to="/planner" className="mt-2 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
-                  Plan a nap or sleep <ChevronRight size={16} aria-hidden="true" />
+                  )}
+                </div>
+                <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
+                  Open your plan <ChevronRight size={16} aria-hidden="true" />
                 </Link>
               </div>
-            </div>
-          ) : (
+            ) : topSuggestion ? (
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-[17px] font-semibold text-ink">{topSuggestion.title}</p>
+                  <Badge tone="warning">Grade {topSuggestion.grade}</Badge>
+                </div>
+                <p className="mt-1 text-sm text-ink-muted">{topSuggestion.why}</p>
+                <p className="mt-2 text-[15px] text-ink">{topSuggestion.how(profile)}</p>
+                <Button className="mt-3" onClick={() => void handleAddExperiment(topSuggestion.key)}>
+                  Start this plan
+                </Button>
+                <p className="mt-2 text-xs text-ink-muted">One focus at a time. You can change it later in Plan.</p>
+              </div>
+            ) : (
+              <p className="text-sm text-ink-muted">Nothing to add right now. Keep logging and check back after a week.</p>
+            )}
+          </Card>
+
+          <Card>
+            <SectionTitle title="More plans you can add" />
             <p className="text-sm text-ink-muted">
-              {todayNight
-                ? `Logged ${formatDuration(Math.max(0, Math.round((new Date(todayNight.wakeTime).getTime() - new Date(todayNight.sleepStart).getTime()) / 60_000)))} in bed today. Keep logging and your weekly report will pull it together.`
-                : 'One night at a time. Small repeats are how timing sticks.'}
+              {focus
+                ? 'One focus at a time. Finish or remove your focus in Plan to switch.'
+                : 'Prefer something else? Add one of these instead.'}
             </p>
-          )}
-        </Card>
-
-        {!hasLogs && (
-          <EmptyState
-            title="Your baseline starts tonight"
-            icon={<Moon size={22} aria-hidden="true" />}
-            action={
-              <Button variant="secondary" size="sm" onClick={() => setSheetOpen(true)}>
-                Add a sleep or nap
-              </Button>
-            }
-          >
-            Finish tonight's window, then log when you wake up. Three nights unlock your regularity score.
-          </EmptyState>
-        )}
-
-        <p className="text-xs text-ink-muted">
-          {CLINICAL_COPY.disclaimerShort} {CLINICAL_COPY.disclaimerFollow}
-        </p>
+            {ideas.length > 0 && (
+              <ul className="mt-3 divide-y divide-line overflow-hidden rounded-lg border border-line bg-bg">
+                {ideas.map((def) => (
+                  <li key={def.key} className="flex items-center gap-3 px-3 py-2.5">
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-[15px] font-semibold text-ink">{def.title}</p>
+                      <p className="mt-0.5 line-clamp-2 text-xs text-ink-muted">
+                        Grade {def.grade} · {def.why}
+                      </p>
+                    </div>
+                    {!focus && (
+                      <Button size="sm" variant="secondary" onClick={() => void handleAddExperiment(def.key)}>
+                        <Plus size={15} aria-hidden="true" />
+                        Add to plan
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link to="/plan" className="mt-3 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-primary-text">
+              See all 9 plans and recommendations <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          </Card>
+        </div>
       </div>
+
+      <p className="border-t border-line pt-4 text-xs text-ink-muted">
+        {CLINICAL_COPY.disclaimerShort} {CLINICAL_COPY.disclaimerFollow}
+      </p>
 
       <SleepLogSheet
         open={sheetOpen}

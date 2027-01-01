@@ -2,7 +2,7 @@ import { useEffect, useMemo } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { Check, ChevronLeft, Copy, Plus } from 'lucide-react';
 import type { ReportPayload } from '../../domain/types';
-import { CLINICAL_COPY, EXPERIMENT_BY_KEY } from '../../domain/catalog';
+import { EXPERIMENT_BY_KEY } from '../../domain/catalog';
 import {
   formatClock,
   formatDuration,
@@ -56,7 +56,6 @@ export function reportSummaryText(payload: ReportPayload, timeFormat: '12h' | '2
     const def = EXPERIMENT_BY_KEY[payload.nextFocus];
     if (def) lines.push(`Next week's focus: ${def.title}`);
   }
-  lines.push(CLINICAL_COPY.disclaimerShort);
   return lines.join('\n');
 }
 
@@ -323,13 +322,16 @@ export function ReportDetail() {
                   <span className="text-sm text-ink-muted">({p.remSupport.delta >= 0 ? '+' : ''}{p.remSupport.delta} vs last week)</span>
                 )}
               </div>
-              <ul className="mt-3 space-y-1 text-sm text-ink-muted">
-                <li>Duration: {p.remSupport.parts.duration} / 100</li>
-                <li>Regularity: {p.remSupport.parts.regularity} / 100</li>
-                <li>Timing: {p.remSupport.parts.timing} / 100</li>
-                <li>Evening substances: {p.remSupport.parts.substances} / 100</li>
-                <li>Wind-down: {p.remSupport.parts.windDown} / 100</li>
-              </ul>
+              <details className="mt-3">
+                <summary className="cursor-pointer list-none text-sm font-semibold text-ink">See the five parts</summary>
+                <ul className="mt-2 space-y-1 text-sm text-ink-muted">
+                  <li>Duration: {p.remSupport.parts.duration} / 100</li>
+                  <li>Regularity: {p.remSupport.parts.regularity} / 100</li>
+                  <li>Timing: {p.remSupport.parts.timing} / 100</li>
+                  <li>Evening substances: {p.remSupport.parts.substances} / 100</li>
+                  <li>Wind-down: {p.remSupport.parts.windDown} / 100</li>
+                </ul>
+              </details>
               <p className="mt-2 text-xs text-ink-muted">
                 A behavioral composite, not a measurement of REM sleep.
               </p>
@@ -414,7 +416,6 @@ export function ReportDetail() {
           Generated from your self-reported logs on {row.generatedAt.slice(0, 10)}. This snapshot doesn't change when
           you edit logs later.
         </p>
-        <p>{CLINICAL_COPY.disclaimerShort} {CLINICAL_COPY.disclaimerFollow}</p>
       </footer>
 
       <div className="flex flex-wrap gap-3">

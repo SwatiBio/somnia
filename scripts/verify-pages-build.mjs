@@ -30,7 +30,7 @@ if (existsSync(manifestPath)) {
   check('manifest start_url is base-prefixed', String(manifest.start_url).startsWith(`${base}`), String(manifest.start_url));
   check('manifest scope is base', manifest.scope === base, String(manifest.scope));
   check('manifest icons are base-prefixed', (manifest.icons || []).every((i) => String(i.src).startsWith(base)));
-  check('manifest theme is dark', manifest.theme_color === '#07080b', String(manifest.theme_color));
+  check('manifest theme is dark', manifest.theme_color === '#08080d', String(manifest.theme_color));
 }
 check('favicon and icons exist', ['favicon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'apple-touch-icon.png'].every((f) => existsSync(join(dist, f))));
 
@@ -57,7 +57,7 @@ const server = createServer((req, res) => {
 
 await new Promise((resolve) => server.listen(0, resolve));
 const port = server.address().port;
-for (const path of [`${base}today`, `${base}rhythm/consistency`, `${base}you/evidence`, `${base}`]) {
+for (const path of [`${base}today`, `${base}rhythm/progress`, `${base}rhythm/consistency`, `${base}you/evidence`, `${base}`]) {
   const res = await fetch(`http://localhost:${port}${path}`);
   const body = await res.text();
   check(`deep link ${path} serves the app shell`, res.status === 200 && body.includes('<div id="root">'));

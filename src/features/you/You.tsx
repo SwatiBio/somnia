@@ -252,17 +252,6 @@ export function You() {
                 ]}
               />
             </Field>
-            <Field label="Temperature unit">
-              <SegmentedControl
-                ariaLabel="Temperature unit"
-                value={profile.temperatureUnit}
-                onChange={(v) => void updateProfile(profile, { temperatureUnit: v }, new Date(), store)}
-                options={[
-                  { value: 'C', label: 'Celsius' },
-                  { value: 'F', label: 'Fahrenheit' },
-                ]}
-              />
-            </Field>
           </div>
         </Card>
       </section>
@@ -319,9 +308,9 @@ export function You() {
         </Card>
       </section>
 
-      {/* Device storage */}
+      {/* Backup and data */}
       <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-ink">Device storage</h2>
+        <h2 className="text-xl font-semibold text-ink">Backup and data</h2>
         <Card className="space-y-3">
           <div className="flex items-start gap-3">
             <Database size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-ink-muted" />
@@ -346,38 +335,21 @@ export function You() {
               Import backup
             </Button>
           </div>
-        </Card>
-      </section>
-
-      {/* Calendar */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-ink">Calendar</h2>
-        <Card className="space-y-3">
-          <p className="text-[15px] text-ink">
-            Add your wind-down, lights-out, and wake anchor to your calendar app for the next 7 nights.
-          </p>
-          <Button variant="secondary" onClick={handleDownloadSchedule}>
-            <CalendarDays size={18} aria-hidden="true" />
-            Download bedtime and wake times (.ics)
-          </Button>
-          <p className="text-sm text-ink-muted">It updates only when you download again.</p>
-        </Card>
-      </section>
-
-      {/* Data */}
-      <section className="space-y-4">
-        <h2 className="text-xl font-semibold text-ink">Data</h2>
-        <Card className="space-y-3">
-          <div className="flex flex-wrap gap-2">
-            <Button variant="secondary" size="sm" onClick={() => handleExportCsv('logs')}>
+          <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+            <Button variant="ghost" size="sm" onClick={handleDownloadSchedule}>
+              <CalendarDays size={16} aria-hidden="true" />
+              Calendar file (.ics)
+            </Button>
+            <Button variant="ghost" size="sm" onClick={() => handleExportCsv('logs')}>
               Export sleep logs (CSV)
             </Button>
-            <Button variant="secondary" size="sm" onClick={() => handleExportCsv('events')}>
+            <Button variant="ghost" size="sm" onClick={() => handleExportCsv('events')}>
               Export events (CSV)
             </Button>
           </div>
           <p className="text-sm text-ink-muted">
-            CSV files open in spreadsheets. For a backup that can be restored, use Export backup (JSON) above.
+            The calendar file covers the next 7 nights. CSV files open in spreadsheets. For a restorable backup, use
+            Export backup (JSON).
           </p>
           <div className="mt-2 border-t border-line pt-4">
             <Button variant="danger-outline" onClick={() => setDeleteOpen(true)}>
@@ -401,7 +373,6 @@ export function You() {
               Privacy
             </Link>
           </p>
-          <p className="text-sm text-ink-muted">{CLINICAL_COPY.disclaimerShort}</p>
           <p className="text-sm text-ink-muted">{CLINICAL_COPY.aboutReviewNote}</p>
         </Card>
       </section>

@@ -76,7 +76,7 @@ export interface RemPlanInput {
 
 const WIND_DOWN_KEYS: ExperimentKey[] = ['wind_down_30', 'cool_dark_quiet', 'earlier_meal'];
 const AUTO_KEYS: ExperimentKey[] = ['anchor_wake', 'consistent_bed_window', 'nap_guardrail'];
-const MAX_ACTIVE = 2;
+const MAX_ACTIVE = 1; // one focus at a time (ADHD-friendly simplicity)
 
 function clamp(n: number, lo: number, hi: number): number {
   return Math.min(hi, Math.max(lo, n));
